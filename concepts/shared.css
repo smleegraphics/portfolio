@@ -1,0 +1,54 @@
+/* The calm page all three concepts share, so only the hero idea differs between them. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --paper: #f7f2ea;
+  --ink: #2b2338;
+  --muted: #6f6680;
+  --line: #e7ddd0;
+  --lavender: #8b5cf6;
+  --lavender-soft: #ede5fb;
+  --card: #fffdf9;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, system-ui, sans-serif; background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 40px; }
+
+nav.top { display: flex; justify-content: space-between; align-items: center; padding: 24px 40px; font-size: 14px; font-weight: 500; position: relative; z-index: 5; }
+nav.top .mark { font: 600 19px Fraunces, serif; }
+nav.top .mark span { color: var(--lavender); }
+nav.top .links { display: flex; gap: 28px; color: var(--muted); }
+nav.top .links a:hover { color: var(--ink); }
+
+.hero { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; min-height: calc(100vh - 160px); padding-bottom: 40px; }
+.hero h1 { font: 600 clamp(40px, 4.6vw, 60px)/1.08 Fraunces, serif; letter-spacing: -.015em; }
+.hero h1 em { font-style: italic; color: var(--lavender); }
+.hero p.lede { color: var(--muted); font-size: 18px; line-height: 1.65; margin-top: 20px; max-width: 30em; }
+.creds { margin-top: 24px; display: flex; gap: 18px; font-size: 14px; color: var(--muted); }
+.creds span { display: flex; gap: 8px; align-items: center; }
+.creds img { width: 16px; height: 16px; object-fit: contain; border-radius: 3px; }
+.cta { margin-top: 28px; display: flex; gap: 10px; }
+.cta a { padding: 11px 20px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.cta .primary { background: var(--ink); color: #fff; }
+.cta .secondary { border: 1.5px solid var(--line); }
+.stage { position: relative; aspect-ratio: 5 / 4; border-radius: 22px; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+.caption { font: 12px 'JetBrains Mono', monospace; color: var(--muted); margin-top: 12px; text-align: center; }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font: 13px 'JetBrains Mono', monospace; color: var(--muted); }
+
+.section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 40px 0 24px; }
+.section-head h2 { font: 600 30px Fraunces, serif; }
+.section-head a { font-size: 14px; font-weight: 600; color: var(--lavender); }
+.work { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; padding-bottom: 140px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; transition: transform .3s, box-shadow .3s; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 20px 34px -20px #2b233855; }
+.card .art { aspect-ratio: 16 / 11; overflow: hidden; border-radius: 15px 15px 0 0; position: relative; }
+.card .art img { width: 100%; height: 100%; object-fit: cover; }
+.card .badge { position: absolute; top: 10px; left: 10px; background: #fffffff0; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.card .badge img { width: 14px; height: 14px; object-fit: contain; }
+.card .body { padding: 16px 18px 18px; }
+.card .meta { font: 11.5px 'JetBrains Mono', monospace; color: var(--muted); }
+.card h3 { font: 600 19px Fraunces, serif; margin-top: 6px; }
+.card p { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.5; }

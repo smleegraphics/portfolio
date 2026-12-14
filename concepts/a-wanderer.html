@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Concept A · The wanderer</title>
+<link rel="stylesheet" href="shared.css" />
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+<style>
+  #figure { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; }
+  #hit { position: fixed; width: 50px; height: 76px; z-index: 11; cursor: pointer; }
+  .bubble { position: fixed; z-index: 12; transform: translate(-50%, -100%); background: #fff; border: 1.5px solid var(--ink); border-radius: 14px; padding: 6px 12px; font: 500 13px Inter; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: #fff; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: translateX(-50%) rotate(45deg); }
+  .bubble.show { opacity: 1; }
+  .feature { border-radius: 22px; overflow: hidden; position: relative; border: 1px solid var(--line); background: var(--card); }
+  .feature img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+  .feature .body { padding: 18px 22px 22px; display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+  .feature h3 { font: 600 24px Fraunces, serif; }
+  .feature p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .feature .play { flex: none; padding: 9px 16px; border-radius: 999px; background: var(--lavender); color: #fff; font-weight: 600; font-size: 13px; }
+  .credit { text-align: center; font: 11px 'JetBrains Mono', monospace; color: var(--muted); padding-bottom: 40px; margin-top: -90px; }
+</style>
+</head>
+<body>
+  <nav class="top"><span class="mark">Sam Lee<span>.</span></span><div class="links"><a href="#">Work</a><a href="#">Sketchbook</a><a href="#">About</a><a href="#">Résumé</a></div></nav>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1 data-ground>I make <em>cozy worlds</em> and the tools that build them.</h1>
+        <p class="lede">Technical artist in San Francisco. Procedural tools, real-time environments, and the pipelines that ship them, for games, VR and simulation.</p>
+        <div class="creds"><span><img src="../public/images/logos/meta-logo.png" alt="" />Meta Reality Labs</span><span><img src="../public/images/logos/applied_intuition_inc_logo.jpeg" alt="" />Applied Intuition</span></div>
+        <div class="cta"><a class="primary" href="#">See my work</a><a class="secondary" href="#">About me</a></div>
+      </div>
+      <a class="feature" href="#" data-ground>
+        <img src="../public/images/projects/wee-wonderer/wee-wonderer-thumbnail.jpg" alt="" />
+        <div class="body"><div><h3>Wee Wonderer</h3><p>The little one walking around this page lives here.</p></div><span class="play">Play it ↗</span></div>
+      </a>
+    </section>
+    <div class="section-head"><h2 data-ground>Selected work</h2><a href="#">All projects →</a></div>
+    <div class="work" id="work"></div>
+  </div>
+  <div class="credit">figurine: Chibi Base Mesh by PolyOne Studio (CC BY 4.0), animations from Mixamo, as in Wee Wonderer</div>
+
+  <canvas id="figure"></canvas>
+  <div id="hit"></div>
+  <div class="bubble" id="bubble"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { renderWork } from './shared.js';
+
+renderWork(document.getElementById('work'));
+document.querySelectorAll('.card').forEach((c) => c.setAttribute('data-ground', ''));
+
+// ---- tuning (screen pixels and seconds) ----
+const FIGURE_PX = 74;        // how tall she is on screen
+const EDGE_PX = 26;          // how close to a platform's ends she walks
+const WALK_PX_S = 70, RUN_PX_S = 210;
+const HOP_PX = 70;           // the arc's height above the higher end of a jump
+const FACE_SIDE = 1.15;      // radians turned toward where she walks (a 3/4 view, not a flat profile)
+
+// ---- renderer: one transparent canvas over the page, in CSS pixels ----
+const canvas = document.getElementById('figure');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -1000, 1000);
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  Object.assign(camera, { left: 0, right: innerWidth, top: 0, bottom: -innerHeight });
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+scene.add(new THREE.HemisphereLight(0xfff6ee, 0xb7a6d9, 2.2));
+const key = new THREE.DirectionalLight(0xffe3c4, 2.2); key.position.set(-1, 2, 3); scene.add(key);
+
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: 0x2b2338, transparent: true, opacity: .16, depthWrite: false }));
+scene.add(shadow);
+
+// ---- platforms: the top edges of the page's grounds, in page coordinates ----
+function platforms() {
+  return [...document.querySelectorAll('[data-ground]')].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { el, x0: r.left + scrollX + EDGE_PX, x1: r.right + scrollX - EDGE_PX, y: r.top + scrollY };
+  });
+}
+const visible = (p) => p.y > scrollY + FIGURE_PX + 10 && p.y < scrollY + innerHeight - 10;
+const rand = (a, b) => a + Math.random() * (b - a);
+
+// ---- the figurine ----
+const gltf = await new GLTFLoader().loadAsync('assets/chibi.glb');
+const model = gltf.scene;
+const box = new THREE.Box3().setFromObject(model);
+const unit = FIGURE_PX / (box.max.y - box.min.y);
+const figure = new THREE.Group(); figure.add(model);
+model.position.y = -box.min.y; // feet at the group's origin
+figure.scale.setScalar(unit);
+scene.add(figure);
+const mixer = new THREE.AnimationMixer(model);
+const clips = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
+let current;
+function play(name, fade = .2, once = false) {
+  const next = clips[name];
+  if (!next || next === current) return;
+  next.reset(); next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat); next.clampWhenFinished = once;
+  next.play();
+  if (current) current.crossFadeTo(next, fade, false);
+  current = next;
+}
+
+// ---- behaviour ----
+let plats = platforms();
+const start = plats[0];
+const me = { x: start.x0 + 40, y: start.y, on: start.el, face: 0 };
+let state = { kind: 'idle', until: performance.now() + 1500 };
+let hovered = null;
+play('idle', 0);
+
+function platOf(el) { return plats.find((p) => p.el === el); }
+function walkTo(x, run = false) { state = { kind: 'walk', x, speed: run ? RUN_PX_S : WALK_PX_S }; play(run ? 'run' : 'walk'); }
+function jumpTo(p, x) {
+  const dx = x - me.x, dy = p.y - me.y;
+  const dur = .55 + Math.hypot(dx, dy) / 1500;
+  state = { kind: 'jump', from: { x: me.x, y: me.y }, to: { x, y: p.y }, el: p.el, t0: performance.now(), dur, peak: Math.min(me.y, p.y) - HOP_PX - Math.abs(dx) * .08 };
+  play('jump_start', .1, true);
+  setTimeout(() => state.kind === 'jump' && play('jump_loop', .15), 140);
+}
+function rest(ms) { state = { kind: 'idle', until: performance.now() + ms }; play('idle'); }
+
+function decide() {
+  const here = platOf(me.on);
+  if (hovered && hovered !== me.on) {
+    const p = platOf(hovered);
+    return jumpTo(p, (p.x0 + p.x1) / 2);
+  }
+  if (hovered === me.on) {
+    const mid = (here.x0 + here.x1) / 2;
+    return Math.abs(me.x - mid) > 6 ? walkTo(mid, true) : rest(400);
+  }
+  if (!here || !visible(here)) {
+    const options = plats.filter(visible);
+    if (!options.length) return rest(500);
+    const p = options.sort((a, b) => Math.abs(a.y - me.y) - Math.abs(b.y - me.y))[0];
+    return jumpTo(p, rand(p.x0, p.x1));
+  }
+  const roll = Math.random();
+  if (roll < .5) return walkTo(rand(here.x0, here.x1));
+  if (roll < .8) return rest(rand(1500, 4000));
+  const near = plats.filter((p) => p.el !== me.on && visible(p) && Math.abs(p.y - me.y) < 420);
+  if (!near.length) return rest(1500);
+  const p = near[Math.floor(Math.random() * near.length)];
+  jumpTo(p, rand(p.x0, p.x1));
+}
+
+document.querySelectorAll('.card, .feature').forEach((el) => {
+  el.addEventListener('mouseenter', () => { hovered = el; if (state.kind !== 'jump') decide(); });
+  el.addEventListener('mouseleave', () => { if (hovered === el) hovered = null; });
+});
+
+// ---- speech ----
+const bubble = document.getElementById('bubble');
+let bubbleUntil = 0;
+function say(text, ms = 2600) { bubble.textContent = text; bubble.classList.add('show'); bubbleUntil = performance.now() + ms; }
+setTimeout(() => say('hi! I wandered in from Wee Wonderer'), 900);
+document.getElementById('hit').addEventListener('click', () => {
+  say(['hi!', 'boop', 'hover a project and I’ll go look', 'I climb things too, you know'][Math.floor(Math.random() * 4)]);
+  if (state.kind !== 'jump') { const p = platOf(me.on); jumpTo(p, me.x); }
+});
+
+// ---- loop ----
+const timer = new THREE.Timer();
+renderer.setAnimationLoop(() => {
+  timer.update();
+  const dt = Math.min(timer.getDelta(), .05), now = performance.now();
+  plats = platforms();
+  const here = platOf(me.on);
+
+  if (state.kind === 'idle') {
+    if (here) me.y = here.y;
+    me.face += (0 - me.face) * .08;
+    if (now > state.until || (hovered && hovered !== me.on) || !here || !visible(here)) decide();
+  } else if (state.kind === 'walk') {
+    if (here) { me.y = here.y; state.x = Math.min(Math.max(state.x, here.x0), here.x1); }
+    const d = state.x - me.x, step = state.speed * dt;
+    me.face += (Math.sign(d) * FACE_SIDE - me.face) * .2;
+    if (Math.abs(d) <= step) { me.x = state.x; decide(); } else me.x += Math.sign(d) * step;
+    if (here && !visible(here)) decide();
+  } else if (state.kind === 'jump') {
+    const t = Math.min((now - state.t0) / 1000 / state.dur, 1);
+    const target = platOf(state.el); // the page may scroll mid-jump: land where the platform is now
+    if (target) state.to.y = target.y;
+    me.x = THREE.MathUtils.lerp(state.from.x, state.to.x, t);
+    const line = THREE.MathUtils.lerp(state.from.y, state.to.y, t);
+    const apex = state.peak - Math.min(state.from.y, state.to.y);
+    me.y = line + apex * 4 * t * (1 - t);
+    me.face += (Math.sign(state.to.x - state.from.x || 1) * FACE_SIDE * .8 - me.face) * .2;
+    if (t >= 1) { me.on = state.el; play('land', .08, true); state = { kind: 'idle', until: now + 450 }; setTimeout(() => state.kind === 'idle' && play('idle', .25), 380); }
+  }
+
+  mixer.update(dt);
+  const sx = me.x - scrollX, sy = me.y - scrollY;
+  figure.position.set(sx, -sy, 0);
+  figure.rotation.y = me.face;
+  const ground = (state.kind === 'jump' ? THREE.MathUtils.lerp(state.from.y, state.to.y, Math.min((now - state.t0) / 1000 / state.dur, 1)) : me.y) - scrollY;
+  const lift = Math.max(0, ground - sy);
+  shadow.position.set(sx, -ground, -50);
+  shadow.scale.set(22 * (1 - Math.min(lift / 300, .6)), 5 * (1 - Math.min(lift / 300, .6)), 1);
+
+  const hit = document.getElementById('hit');
+  hit.style.left = (sx - 25) + 'px'; hit.style.top = (sy - FIGURE_PX) + 'px';
+  bubble.style.left = sx + 'px'; bubble.style.top = (sy - FIGURE_PX - 12) + 'px';
+  if (now > bubbleUntil) bubble.classList.remove('show');
+
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

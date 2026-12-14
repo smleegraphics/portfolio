@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Concepts A, B, D side by side</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Inter, system-ui, sans-serif; background: #1a1724; color: #e9e4f5; padding: 24px; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .col h2 { font-size: 14px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .col h2 a { color: #a78bfa; font-weight: 500; text-decoration: none; }
+  /* each frame renders a desktop-width page, scaled to fit its column */
+  .frame { position: relative; width: 100%; aspect-ratio: 1440 / 2000; overflow: hidden; border-radius: 10px; background: #fff; }
+  .frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 2000px; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="col"><h2>A · The wanderer <a href="a-wanderer.html" target="_blank">open full ↗</a></h2><div class="frame"><iframe src="a-wanderer.html"></iframe></div></div>
+    <div class="col"><h2>B · Your real room <a href="b-room.html" target="_blank">open full ↗</a></h2><div class="frame"><iframe src="b-room.html"></iframe></div></div>
+    <div class="col"><h2>D · Painted diorama <a href="d-diorama.html" target="_blank">open full ↗</a></h2><div class="frame"><iframe src="d-diorama.html"></iframe></div></div>
+  </div>
+<script>
+  function fit() { document.querySelectorAll('.frame').forEach((f) => { f.querySelector('iframe').style.transform = `scale(${f.clientWidth / 1440})`; }); }
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

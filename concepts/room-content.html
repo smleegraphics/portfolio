@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sam Lee · come on in</title>
+<link rel="stylesheet" href="shared.css" />
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+<style>
+  html, body { height: 100%; overflow: hidden; background: #efe6f4; }
+  #view { position: fixed; inset: 0; }
+  #view canvas { display: block; }
+
+  .namecard { position: fixed; left: 24px; top: 22px; z-index: 5; background: #fffdf9ee; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; box-shadow: 0 10px 30px -18px #2b233866; }
+  .namecard h1 { font: 600 22px Fraunces, serif; }
+  .namecard p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .hint { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 5; font: 12px 'JetBrains Mono', monospace; color: var(--muted); background: #fffdf9cc; padding: 6px 12px; border-radius: 999px; transition: opacity .4s; }
+
+  .menu { position: fixed; right: 24px; top: 22px; z-index: 6; text-align: right; }
+  .menu > button { font: 600 13px Inter; background: #fffdf9ee; border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer; color: var(--ink); }
+  .menu ul { list-style: none; margin-top: 8px; background: #fffdf9; border: 1px solid var(--line); border-radius: 14px; padding: 6px; display: none; box-shadow: 0 14px 30px -16px #2b233866; }
+  .menu.open ul { display: block; }
+  .menu li button { all: unset; display: block; cursor: pointer; padding: 7px 12px; border-radius: 9px; font-size: 14px; text-align: left; width: 180px; }
+  .menu li button:hover { background: var(--lavender-soft); }
+  .menu li small { color: var(--muted); font: 11px 'JetBrains Mono', monospace; margin-left: 6px; }
+
+  .spot { position: fixed; z-index: 4; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer; padding: 0; font: 600 12px Inter; color: var(--ink); transition: opacity .3s; }
+  .spot i { width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #ffffff66, 0 2px 6px #0003; animation: breathe 2.4s ease-in-out infinite; }
+  .spot span { background: #fffdf9ee; padding: 4px 9px; border-radius: 999px; box-shadow: 0 2px 8px #2b233822; opacity: .85; transition: opacity .2s, transform .2s; }
+  .spot:hover span, .spot.hot span { opacity: 1; transform: scale(1.06); }
+  .spot.hot i { background: var(--lavender); }
+  body.focused .spot { opacity: 0; pointer-events: none; }
+  @keyframes breathe { 50% { box-shadow: 0 0 0 8px #ffffff22, 0 2px 6px #0003; } }
+
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel-w); z-index: 7; background: var(--paper); border-left: 1px solid var(--line); box-shadow: -20px 0 50px -30px #2b233866; transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.8,.2,1); overflow-y: auto; padding: 28px 28px 60px; }
+  :root { --panel-w: 440px; }
+  body.focused.mode-panel .panel { transform: none; }
+  .panel .back { font: 600 13px Inter; background: none; border: 0; cursor: pointer; color: var(--lavender); padding: 0; }
+  .panel .kicker { font: 11px 'JetBrains Mono', monospace; color: var(--muted); margin-top: 22px; text-transform: uppercase; letter-spacing: .08em; }
+  .panel h2 { font: 600 32px/1.1 Fraunces, serif; margin-top: 4px; }
+  .panel .intro { color: var(--muted); line-height: 1.6; margin-top: 10px; font-size: 15px; }
+  .panel .items { display: grid; gap: 14px; margin-top: 22px; }
+  .item { display: grid; grid-template-columns: 120px 1fr; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; transition: transform .2s, box-shadow .2s; }
+  .item:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px #2b233866; }
+  .item img { width: 120px; height: 90px; object-fit: cover; border-radius: 9px; }
+  .item .meta { font: 11px 'JetBrains Mono', monospace; color: var(--muted); }
+  .item h3 { font: 600 17px Fraunces, serif; margin-top: 2px; }
+  .item p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+  .sketches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px; }
+  .sketches img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+  .about img { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; margin-top: 22px; }
+  .panel .btns { display: flex; gap: 10px; margin-top: 22px; }
+  .panel .btns a { padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .panel .btns .primary { background: var(--ink); color: #fff; }
+  .panel .btns .secondary { border: 1.5px solid var(--line); }
+
+  /* ---- the mode switcher (prototype only) ---- */
+  .modes { position: fixed; left: 24px; top: 104px; z-index: 9; display: flex; gap: 2px; background: #fffdf9ee; border: 1px solid var(--line); border-radius: 999px; padding: 3px; font: 11px 'JetBrains Mono', monospace; }
+  .modes button { all: unset; cursor: pointer; padding: 6px 11px; border-radius: 999px; color: var(--muted); }
+  .modes button.on { background: var(--ink); color: #fff; }
+  .modes span { padding: 6px 8px 6px 10px; color: var(--muted); }
+
+  .backpill { position: fixed; left: 50%; top: 22px; transform: translate(-50%, -20px); z-index: 8; opacity: 0; pointer-events: none; font: 600 13px Inter; background: #fffdf9ee; border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer; color: var(--lavender); transition: opacity .3s, transform .3s; }
+  body.showback .backpill { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  body.focused:not(.mode-panel) .hint { opacity: 0; }
+
+  /* ---- cards: dealt like a board game hand ---- */
+  #cards { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+  .card { position: absolute; left: 0; top: 0; width: var(--cw); height: calc(var(--cw) * 1.42); pointer-events: auto; cursor: pointer; background: #fbf6ec; border-radius: 14px; padding: 9px; box-shadow: 0 1px 0 #fff inset, 0 18px 30px -18px #2b2338aa, 0 2px 4px #2b233822; display: flex; flex-direction: column; transition: transform .7s cubic-bezier(.2,.9,.25,1.1), opacity .4s; border: 1px solid #e6dccb; }
+  .card .art { flex: 1; border-radius: 9px; background: center / cover no-repeat; position: relative; box-shadow: 0 0 0 1px #2b233814 inset; }
+  .card .yr { position: absolute; top: -4px; left: -4px; width: 34px; height: 34px; border-radius: 50%; background: var(--suit); color: #fff; font: 600 11px Inter; display: grid; place-items: center; box-shadow: 0 0 0 3px #fbf6ec; }
+  .card h3 { font: 600 16px/1.15 Fraunces, serif; margin: 9px 3px 3px; }
+  .card .k { font: 10.5px 'JetBrains Mono', monospace; color: var(--muted); margin: 0 3px 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .stripe { height: 5px; border-radius: 3px; background: var(--suit); margin: 5px 3px 1px; opacity: .8; }
+  .card:hover { z-index: 2; }
+  .cards-title { position: fixed; left: 50%; z-index: 6; transform: translateX(-50%); text-align: center; pointer-events: none; opacity: 0; transition: opacity .4s .3s; }
+  .cards-title.on { opacity: 1; }
+  .cards-title .kicker { display: inline-block; background: #fffdf9dd; padding: 2px 8px; border-radius: 6px; margin-bottom: 4px; font: 11px 'JetBrains Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .cards-title h2 { font: 600 26px Fraunces, serif; background: #fffdf9dd; padding: 2px 14px; border-radius: 10px; }
+
+  /* ---- notes: a paper tag pinned beside the spot ---- */
+  .note { position: fixed; left: 0; top: 0; z-index: 6; width: 290px; background: #fffdf6; padding: 20px 20px 16px; border-radius: 3px; box-shadow: 0 16px 30px -18px #2b2338aa, 0 1px 3px #2b233822; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .note.on { opacity: 1; pointer-events: auto; }
+  .note::before { content: ''; position: absolute; left: 50%; top: -9px; width: 80px; height: 20px; transform: translateX(-50%) rotate(-3deg); background: #c4b1ee99; }
+  .note .kicker { font: 10.5px 'JetBrains Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .note h2 { font: 600 22px Fraunces, serif; margin-top: 2px; }
+  .note p { font-size: 13px; line-height: 1.5; color: var(--muted); margin-top: 6px; }
+  .note ul { list-style: none; margin-top: 10px; border-top: 1px dashed var(--line); }
+  .note li a { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px dashed var(--line); border-radius: 6px; }
+  .note li a:hover { background: var(--lavender-soft); }
+  .note li img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+  .note li b { font: 600 14px Fraunces, serif; display: block; }
+  .note li small { font: 10.5px 'JetBrains Mono', monospace; color: var(--muted); }
+  .note-line { position: fixed; left: 0; top: 0; z-index: 5; height: 1.5px; background: var(--ink); opacity: 0; transform-origin: 0 50%; pointer-events: none; transition: opacity .3s; }
+  .note-line.on { opacity: .35; }
+
+  /* ---- zoom: content drawn onto the object itself ---- */
+  #zoom { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+  .surface { position: absolute; container-type: size; opacity: 0; transition: opacity .35s; }
+  .surface.on { opacity: 1; pointer-events: auto; }
+  .surface a, .surface button { cursor: pointer; }
+  /* monitor */
+  .s-screen { background: #241e36; border-radius: 3px; color: #ece6ff; font-family: 'JetBrains Mono', monospace; display: flex; flex-direction: column; }
+  .s-screen .bar { display: flex; gap: 1.2cqw; align-items: center; padding: 1.6cqw 2.4cqw; background: #352c4f; font-size: 2.6cqw; color: #b9adda; border-radius: 3px 3px 0 0; }
+  .s-screen .bar i { width: 1.8cqw; height: 1.8cqw; border-radius: 50%; background: #e07a7a; } .s-screen .bar i + i { background: #f2c66d; } .s-screen .bar i + i + i { background: #8fc49a; margin-right: 1cqw; }
+  .s-screen .apps { flex: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3cqw; padding: 4cqw; }
+  .s-screen .app { display: flex; flex-direction: column; gap: 1.4cqw; border-radius: 2cqw; padding: 1.6cqw; transition: background .2s; }
+  .s-screen .app:hover { background: #ffffff14; }
+  .s-screen .app div { flex: 1; border-radius: 1.4cqw; background: center / cover; }
+  .s-screen .app b { font: 600 3.6cqw Inter; color: #fff; } .s-screen .app small { font-size: 2.4cqw; color: #b9adda; }
+  /* planter sign */
+  .s-sign { color: #fff7ea; font-family: Fraunces, serif; padding: 4cqh 5cqw; display: flex; flex-direction: column; justify-content: center; }
+  .s-sign h2 { font-size: 15cqh; font-weight: 600; margin-bottom: 2cqh; } .s-sign a { display: block; font-size: 12cqh; padding: 2.5cqh 0; border-top: 1px dashed #fff7ea66; }
+  .s-sign a:hover { color: #f6c453; } .s-sign small { font: 8cqh 'JetBrains Mono', monospace; opacity: .75; margin-left: 2cqw; }
+  /* book */
+  .s-book { display: grid; grid-template-columns: 1fr 1fr; background: #fbf6ec; border-radius: 1cqw; box-shadow: 0 1cqw 3cqw #2b233855; }
+  .s-book .pg { padding: 5cqh 4cqw; display: flex; flex-direction: column; gap: 2.5cqh; }
+  .s-book .pg.left { border-right: 1px solid #e3d8c6; background: linear-gradient(90deg, #fbf6ec 85%, #efe6d6); align-items: center; justify-content: center; text-align: center; }
+  .s-book img { width: 26cqw; height: 26cqw; border-radius: 50%; object-fit: cover; }
+  .s-book h2 { font: 600 6cqh Fraunces, serif; } .s-book p { font-size: 3.6cqh; line-height: 1.5; color: var(--muted); }
+  .s-book .btns { display: flex; gap: 2cqw; margin-top: auto; } .s-book .btns a { font: 600 3.4cqh Inter; padding: 1.6cqh 3cqw; border-radius: 99px; background: var(--ink); color: #fff; } .s-book .btns a + a { background: none; color: var(--ink); border: 1.5px solid var(--line); }
+  /* window */
+  .s-glass { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff4e6; gap: 3cqh; text-shadow: 0 2px 12px #2b2338aa; }
+  .s-glass h2 { font: 600 10cqh Fraunces, serif; } .s-glass p { font-size: 4cqh; max-width: 70cqw; }
+  .s-glass .btns { display: flex; gap: 2cqw; } .s-glass a { font: 600 3.6cqh Inter; padding: 2cqh 4cqw; border-radius: 99px; background: #fff4e6; color: var(--ink); text-shadow: none; }
+  /* easel and labels outside the object */
+  .s-around { overflow: visible; }
+  .s-around .flip { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fffdf9ee; font-size: 18px; }
+  .s-around .flip.l { left: -56px; } .s-around .flip.r { right: -56px; }
+  .s-around .cap { position: absolute; left: 50%; top: calc(100% + 14px); transform: translateX(-50%); white-space: nowrap; text-align: center; background: #fffdf6; padding: 8px 14px; border-radius: 6px; box-shadow: 0 8px 18px -10px #2b2338aa; }
+  .cap b, .placard b { font: 600 15px Fraunces, serif; display: block; } .cap small, .placard small { font: 10.5px 'JetBrains Mono', monospace; color: var(--muted); }
+  .cap a { font: 600 12px Inter; color: var(--lavender); display: inline-block; margin-top: 4px; }
+  .surface-head { color: var(--ink); font-family: Inter, sans-serif; position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); white-space: nowrap; text-align: center; }
+  .surface-head h2 { font: 600 24px Fraunces, serif; background: #fffdf9dd; padding: 2px 12px; border-radius: 9px; }   .surface-head .kicker { display: inline-block; background: #fffdf9dd; padding: 2px 8px; border-radius: 6px; margin-bottom: 4px; font: 11px 'JetBrains Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .placard { position: fixed; z-index: 6; transform: translate(-50%, 8px); background: #fffdf6; padding: 6px 11px; border-radius: 4px; box-shadow: 0 8px 18px -10px #2b2338aa; text-align: left; opacity: 0; pointer-events: none; transition: opacity .3s, transform .2s; white-space: nowrap; }
+  .placard.on { opacity: 1; pointer-events: auto; cursor: pointer; }
+  .placard.on:hover { transform: translate(-50%, 4px); box-shadow: 0 12px 22px -10px #2b2338aa; }
+
+  /* ---- the project page, three ways to arrive at it ---- */
+  .page { position: fixed; inset: 0; z-index: 8; overflow-y: auto; opacity: 0; pointer-events: none; }
+  .page.open { opacity: 1; pointer-events: auto; }
+  .page .paper { background: var(--paper); min-height: 100%; }
+  body.paged .spot, body.paged .modes, body.paged .namecard, body.paged .menu, body.paged .hint, body.paged .backpill { opacity: 0 !important; pointer-events: none !important; }
+  .page .inner { max-width: 820px; margin: 0 auto; padding: 40px 28px 120px; }
+  .page .crumb { font: 600 13px Inter; color: var(--lavender); background: none; border: 0; cursor: pointer; padding: 0; }
+  .page .kicker { font: 11px 'JetBrains Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 34px; }
+  .page h1 { font: 600 52px/1.05 Fraunces, serif; margin-top: 6px; }
+  .page .lede { font-size: 18px; color: var(--muted); line-height: 1.6; margin-top: 14px; max-width: 620px; }
+  .page .hero { width: 100%; max-height: 520px; object-fit: cover; border-radius: 18px; margin-top: 30px; }
+  .page .stub { margin-top: 26px; padding: 18px; border: 1.5px dashed var(--line); border-radius: 14px; font: 13px 'JetBrains Mono', monospace; color: var(--muted); }
+  /* dive: the page grows out of the thing you clicked, and takes on its look */
+  .page.dive { transition: clip-path .75s cubic-bezier(.65,0,.25,1), opacity .15s; }
+  .page.dive.k-screen .paper { background: #241e36; color: #ece6ff; } .page.dive.k-screen :is(.lede, .kicker, .stub) { color: #b9adda; } .page.dive.k-screen .stub { border-color: #4a3f6b; }
+  .page.dive.k-screen .paper { background: #241e36 linear-gradient(#352c4f 0 44px, transparent 44px); } .page.dive.k-screen .inner { padding-top: 70px; }
+  .page.dive.k-sign .paper { background: #3f4a3f; color: #fff7ea; } .page.dive.k-sign :is(.lede, .kicker, .stub) { color: #e9dfcc; } .page.dive.k-sign .crumb { color: #f6c453; }
+  .page.dive.k-placards .paper { background: #fbf6ec; box-shadow: inset 0 0 0 14px #f1e6d2; }
+  /* scroll: the room is the top of a long page, and the project is further down it */
+  .page.scrolly { background: transparent; }
+  .page.scrolly .paper { margin-top: 100vh; min-height: 100vh; border-radius: 28px 28px 0 0; box-shadow: 0 -24px 50px -30px #2b2338aa; }
+  .page.scrolly .paper::before { content: ''; display: block; width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto; position: relative; top: 12px; }
+  #view { will-change: transform; }
+  /* strip: the paper slides under a strip of room that stays pinned on top */
+  :root { --strip: 24vh; }
+  .page.strip { clip-path: inset(var(--strip) 0 0 0); }
+  .page.strip .paper { border-radius: 0; }
+  .page.strip .paper::before { display: none; }
+  #stripnav { position: fixed; left: 0; right: 0; top: 0; height: var(--strip); z-index: 9; display: none; align-items: flex-end; justify-content: space-between; padding: 0 24px 14px; pointer-events: none; }
+  body.paged[data-way=strip] #stripnav { display: flex; }
+  #stripnav > * { pointer-events: auto; }
+  #stripnav .pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 60%; }
+  #stripnav button { font: 600 12px Inter; background: #fffdf9ee; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; color: var(--ink); box-shadow: 0 4px 12px -6px #2b233866; }
+  #stripnav button.here { background: var(--ink); color: #fff; }
+  #stripnav .up { color: var(--lavender); }
+  /* around: the paper is a column and the room stays visible on both sides */
+  :root { --column: clamp(560px, 62vw, 900px); }
+  .page.around .paper { width: var(--column); margin-left: auto; margin-right: auto; }
+  #zoom { transition: opacity .3s; }
+  body.paged[data-way=around] #zoom { opacity: 0; pointer-events: none; } /* the room around the column is scenery while you read */
+  @media (max-width: 700px) {
+    #stripnav { padding: 0 12px 10px; gap: 8px; }
+    #stripnav .pills { flex-wrap: nowrap; overflow-x: auto; max-width: none; justify-content: flex-start; scrollbar-width: none; }
+    #stripnav button { white-space: nowrap; }
+    .page .inner { padding: 28px 18px 100px; }
+    .page h1 { font-size: 36px; }
+  }
+  /* long: one long page of every category, with sticky tabs */
+  .page.long .inner { padding-top: 0; max-width: 980px; }
+  .tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 22px 0 14px; background: linear-gradient(var(--paper) 80%, transparent); }
+  .tabs button { font: 600 12px Inter; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer; color: var(--ink); }
+  .tabs button.here { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tabs .crumb { margin-right: 10px; }
+  .page.long section { padding-top: 40px; }
+  .page.long section h2 { font: 600 40px/1.1 Fraunces, serif; margin-top: 4px; }
+  .page.long .row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: center; margin-top: 28px; padding: 14px; border-radius: 18px; transition: background .6s; }
+  .page.long .row.target { background: var(--lavender-soft); }
+  .page.long .row img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
+  .page.long .row h3 { font: 600 26px Fraunces, serif; } .page.long .row .meta { font: 11px 'JetBrains Mono', monospace; color: var(--muted); }
+  .page.long .row p { color: var(--muted); line-height: 1.6; margin-top: 8px; }
+  .page.long .btns { display: flex; gap: 10px; margin-top: 18px; } .page.long .btns a { padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; background: var(--ink); color: #fff; }
+  /* sheet: a sheet of paper slides up, the object stays in view above it */
+  .page.sheet { top: var(--sheet-top); opacity: 1; overflow-y: auto; border-radius: 28px 28px 0 0; transform: translateY(105%); transition: transform .6s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -24px 50px -30px #2b2338aa; }
+  .page.sheet.open { transform: none; }
+  .page.sheet .paper { border-radius: 28px 28px 0 0; }
+  :root { --sheet-top: 34vh; }
+</style>
+</head>
+<body>
+  <div id="view"></div>
+  <div class="modes" id="modes"><span>show content as</span></div>
+  <div class="modes" id="pagesw" style="top: 146px"><span>project opens by</span></div>
+  <button class="backpill" id="backpill">← back to the room</button>
+  <div id="cards"></div><div class="cards-title" id="cardsTitle"></div>
+  <div class="note-line" id="noteLine"></div><div class="note" id="note"></div>
+  <div id="zoom"></div>
+  <nav id="stripnav"><button class="up" id="stripUp">↑ back up to the room</button><div class="pills" id="stripPills"></div></nav>
+  <div class="page" id="page"><div class="paper"><div class="inner" id="pageInner"></div></div></div>
+  <div class="namecard"><h1>Sam Lee</h1><p>technical artist · San Francisco</p></div>
+  <nav class="menu" id="menu"><button id="menuBtn" aria-expanded="false">Menu</button><ul id="menuList"></ul></nav>
+  <div id="spots"></div>
+  <div class="hint" id="hint">this is my room · click around to see what I make</div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const IMG = '../public/images/';
+const P = (path) => IMG + path.split('/').map(encodeURIComponent).join('/');
+
+// =====================================================================
+// Content: each spot in the room is a category of work
+// =====================================================================
+const ZONES = {
+  work: { label: 'Work experience', kicker: 'the corkboard', intro: 'Studio work: environments, tools and pipelines shipped with teams.', items: [
+    { t: 'Horizon Home Switchable Vistas', y: 2025, k: 'Meta Reality Labs', img: P('work-experiences/meta/end-of-year-recap-hzos-events-tech-art-team-meta-reality-labs-google-docs.png'), d: 'High-fidelity VR environments users switch between as their Quest home space.' },
+    { t: 'Material Editing System', y: 2023, k: 'Applied Intuition', img: P('work-experiences/applied intuition/MetaTechnicalArtistPresentation-ezgif.com-crop.gif'), d: 'A full-stack tool for editing road surfaces and materials in AV simulation.' },
+  ] },
+  realtime: { label: 'Real-time & games', kicker: 'the desk', intro: 'Things that run at 60 frames a second, from a voxel engine to a splat toy.', items: [
+    { t: 'Wee Wonderer', y: 2026, k: 'three.js · Gaussian splats', img: P('projects/wee-wonderer/wee-wonderer-thumbnail.jpg'), d: 'A tiny figurine (that one, on the desk) explores a Gaussian-splat scan of a real room.' },
+    { t: 'Mini Minecraft', y: 2020, k: 'C++ · OpenGL', img: P('projects/mini-minecraft/minecraft-thumbnail.png'), d: 'Procedural terrain, multithreaded chunk loading and a day/night sky.' },
+  ] },
+  procedural: { label: 'Procedural tools', kicker: 'the planter', intro: 'Rules that grow things. Everything in this planter is generated by code, too.', items: [
+    { t: 'Procedural Mushroom Tool', y: 2022, k: 'Houdini', img: P('projects/procedural-mushroom-tool/mushroom_still.png'), d: 'Stylized mushrooms with space-colonization growth animation.' },
+    { t: 'Procedural Flower Tool', y: 2021, k: 'Houdini', img: P('projects/procedural-flower-tool/Active_Render.0001.1.png'), d: 'Customizable stylized flowers with art-directable parameters.' },
+    { t: 'L-System Apple Tree', y: 2021, k: 'WebGL · TypeScript', img: P('projects/l-system-apple-tree/tree_thumbnail.png'), d: 'A procedural apple tree generator built on L-systems.' },
+  ] },
+  art: { label: '3D art', kicker: 'the gallery wall', intro: 'Characters and environments, sculpted, textured and lit by hand.', items: [
+    { t: 'Honey Lemon Room', y: 2022, k: 'Unreal', img: P('projects/honey-lemon-room/lighted_room.png'), d: 'A cozy stylized bedroom built and lit in Unreal Engine.' },
+    { t: 'Alala, Female Warrior', y: 2021, k: 'ZBrush', img: P('art/3D art/female-warrior/face_shot_dual_lighting_edited.jpg'), d: 'A strong heroine: my first ZBrush character.' },
+    { t: 'Dwarf Character', y: 2021, k: 'ZBrush · Maya · Substance', img: P('art/3D art/dwarf/dwarf_hd_render_edited.jpg'), d: 'Sculpted, retopologized and textured.' },
+    { t: 'Sigrid, Space Elf', y: 2020, k: 'ZBrush · Maya', img: P('art/3D art/space-elf/front_profile_edited_edited.jpg'), d: 'A stylized space elf with detailed costume design.' },
+    { t: 'Cozy Reading Nook', y: 2019, k: 'Character & environment', img: P('art/3D art/cozy-reading-nook/frank_in_nook_right_chair.avif'), d: 'Frank, a domesticated Anton Ego, reading on a snowy night.' },
+  ] },
+  sketch: { label: 'Sketchbook', kicker: 'the easel', intro: 'Paintings, figure studies and doodles: the analog side.', sketches: [
+    P('art/2D art/Digital Art/flower_girl.PNG'), P('art/2D art/Pencil Sketches/figure_woman.png'), P('art/2D art/Digital Art/driver.JPG'), P('art/2D art/Pencil Sketches/library_perspective.png'),
+  ], sketchTitles: ['Flower girl', 'Figure study', 'The driver', 'Library in perspective'] },
+  about: { label: 'About me', kicker: 'the armchair', about: true },
+  contact: { label: 'Say hi', kicker: 'the window', contact: true },
+};
+const ORDER = ['work', 'realtime', 'procedural', 'art', 'sketch', 'about', 'contact'];
+
+// =====================================================================
+// Look
+// =====================================================================
+const C = {
+  floor: 0xe3cfb6, wall: 0xeee5f5, wallSide: 0xe6dcf1, trim: 0xfaf6f0, sage: 0x9cb89a, sageDark: 0x8fae8d,
+  leaf: [0x5f8f6a, 0x6f9e78, 0x7fae86, 0x4f7d5c], pot: 0xc98b6b, lavender: 0xc4b1ee, wood: 0xb98b67, woodLight: 0xd9b48e,
+  cream: 0xf7efe2, ink: 0x3e3463, lampLight: 0xffc98a, cork: 0xc8a27a, cap: 0xd9574f,
+};
+const PAINT_RADIUS = 4;          // Kuwahara window in pixels: bigger reads as broader strokes
+const HOVER_TINT = new THREE.Color(0x8b5cf6), HOVER_GLOW = .22;
+const HOME = { pos: new THREE.Vector3(8.4, 5.8, 9.6), look: new THREE.Vector3(-.2, 1.2, -.4) };
+const HOME_DESIGN = { pos: HOME.pos.clone(), aspect: 1.6 }; // the home view was composed for screens at least this wide for their height
+const FOCUS_DIST = 4.2;          // how close the camera comes to a spot it focuses on
+const MOVE_SECONDS = 1.1;
+
+// =====================================================================
+// Renderer
+// =====================================================================
+const host = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1); // the paint filter sets the look; extra pixels only cost time
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xefe6f4);
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+
+// helpers
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .9, ...extra });
+function add(geo, material, x, y, z, parent) {
+  const m = new THREE.Mesh(geo, material); m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+const box = (w, h, d, color, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), typeof color === 'number' ? mat(color) : color, x, y + h / 2, z, parent);
+const group = (x, y, z, parent = scene) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const loader = new THREE.TextureLoader();
+const tex = (url) => { const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; return t; };
+function leaf(size, color, parent, x, y, z, rx, ry, rz) {
+  const m = add(new THREE.SphereGeometry(size, 10, 6), mat(color), x, y, z, parent);
+  m.scale.set(1, .22, .62); m.rotation.set(rx, ry, rz); return m;
+}
+const UP = new THREE.Vector3(0, 1, 0);
+function stick(a, b, r0, r1, color, parent) { // a cylinder from a to b
+  const d = b.clone().sub(a), m = add(new THREE.CylinderGeometry(r1, r0, d.length(), 6), mat(color), 0, 0, 0, parent);
+  m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.normalize()); return m;
+}
+function frame(parent, x, y, w, h, url, color = C.cream) {
+  const g = group(x, y, 0, parent);
+  add(new THREE.BoxGeometry(w + .1, h + .1, .05), mat(color), 0, 0, .025, g);
+  add(new THREE.PlaneGeometry(w, h), mat(0xffffff, { map: tex(url), roughness: .6 }), 0, 0, .052, g);
+  return g;
+}
+
+// =====================================================================
+// The room: a cut-away corner
+// =====================================================================
+const room = group(0, 0, 0);
+box(6, .2, 6, C.floor, 0, -.2, 0, room);
+box(6, 4, .2, C.wall, 0, 0, -3.1, room);
+box(.2, 4, 6, C.wallSide, -3.1, 0, 0, room);
+box(6, .18, .06, C.trim, 0, 0, -2.98, room); box(.06, .18, 6, C.trim, -2.98, 0, 0, room);
+add(new THREE.CylinderGeometry(1.6, 1.6, .03, 48), mat(C.lavender), .3, .015, .5, room);
+
+const zoneGroups = {};
+// where each spot's content can be drawn when the camera zooms into it: an invisible plane whose +Z faces out and +Y is "up" for reading
+const surfaces = {};
+function surface(id, parent, x, y, z, w, h, kind) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial());
+  m.visible = false; m.raycast = () => {}; m.position.set(x, y, z); m.userData = { w, h, kind };
+  parent.add(m); surfaces[id] = m; return m;
+}
+const itemObjs = {}; // zone → the 3D objects that stand for its items, in item order
+
+// ---- contact: the window, looking out on a dusk landscape ----
+function landscapeTexture(w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  ['#3b2f5c', '#5b4377', '#8a5578', '#c46f78', '#f0a07f', '#f8c495'].forEach((c, i, a) => { g.fillStyle = c; g.fillRect(0, i * h * .62 / a.length, w, h * .62 / a.length + 1); });
+  g.fillStyle = '#ffe0b0'; g.beginPath(); g.arc(w * .65, h * .58, w * .07, 0, 7); g.fill();
+  ['#6b5590', '#4a3b70', '#30284f', '#1f1a36'].forEach((c, i) => {
+    g.fillStyle = c; g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += w / 40) g.lineTo(x, h * (.55 + i * .1) - Math.sin(x / w * 6 + i * 2) * h * .04 - Math.sin(x / w * 17 + i) * h * .015);
+    g.lineTo(w, h); g.fill();
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+{
+  const win = zoneGroups.contact = group(-2.99, 2.3, .9); win.rotation.y = Math.PI / 2;
+  add(new THREE.PlaneGeometry(1.7, 1.4), new THREE.MeshBasicMaterial({ map: landscapeTexture(512, 420) }), 0, 0, .01, win);
+  [[0, .74, 1.86, .08], [0, -.74, 1.86, .12], [-.89, 0, .08, 1.5], [.89, 0, .08, 1.5], [0, 0, .05, 1.4]].forEach(([x, y, w, h]) => add(new THREE.BoxGeometry(w, h, .08), mat(C.trim), x, y, .04, win));
+  box(1.9, .06, .22, C.trim, 0, -.82, .1, win); // sill
+  surface('contact', win, 0, 0, .09, 1.7, 1.4, 'glass');
+  const potted = group(.55, -.79, .1, win); add(new THREE.CylinderGeometry(.08, .06, .12, 12), mat(C.pot), 0, .06, 0, potted);
+  for (let i = 0; i < 6; i++) leaf(.06, C.leaf[i % 4], potted, Math.cos(i) * .04, .17 + rnd() * .06, Math.sin(i) * .04, .8, i, 0);
+}
+
+// ---- about: the armchair under the window, with a lamp beside it ----
+{
+  const chair = zoneGroups.about = group(-2.05, 0, .9); chair.rotation.y = Math.PI / 2 - .3;
+  box(1.1, .45, .95, C.sage, 0, 0, 0, chair); box(1.1, .75, .25, C.sage, 0, .45, -.36, chair);
+  box(.2, .35, .95, C.sageDark, -.55, .45, 0, chair); box(.2, .35, .95, C.sageDark, .55, .45, 0, chair);
+  box(.5, .12, .4, 0xf0d5b0, .15, .45, .05, chair); // a cushion
+  box(.32, .07, .24, 0x8b7bc4, -.2, .45, .15, chair); // a book left open on the seat
+  surface('about', chair, -.2, .525, .15, .32, .24, 'book').rotation.x = -Math.PI / 2;
+}
+const lamp = group(-2.35, 0, -.35);
+add(new THREE.CylinderGeometry(.22, .25, .05, 20), mat(C.ink), 0, .025, 0, lamp);
+add(new THREE.CylinderGeometry(.025, .025, 1.9, 8), mat(C.ink), 0, .95, 0, lamp);
+const shade = add(new THREE.CylinderGeometry(.22, .36, .38, 24, 1, true), mat(0xfff0d8, { emissive: C.lampLight, emissiveIntensity: 1.1, side: THREE.DoubleSide }), 0, 1.95, 0, lamp); shade.castShadow = false;
+const bulb = new THREE.PointLight(C.lampLight, 9, 9, 1.6); bulb.position.set(0, 1.85, 0); bulb.castShadow = true; bulb.shadow.mapSize.set(1024, 1024); bulb.shadow.radius = 6; lamp.add(bulb);
+
+// ---- real-time: the desk, monitor, a voxel block, and the Wee Wonderer figurine ----
+function voxelFace(top) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 16; const g = cv.getContext('2d');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const grass = top || y < 3 + (x * 7 % 3 === 0 ? 1 : 0), v = rnd() * 18;
+    g.fillStyle = grass ? `rgb(${95 + v},${150 + v},${85 + v})` : `rgb(${140 + v},${100 + v},${70 + v})`; g.fillRect(x, y, 1, 1);
+  }
+  const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return mat(0xffffff, { map: t });
+}
+const desk = zoneGroups.realtime = group(-1.35, 0, -2.6);
+box(1.9, .06, .8, C.woodLight, 0, .78, 0, desk);
+[[-.88, -.34], [.88, -.34], [-.88, .34], [.88, .34]].forEach(([x, z]) => box(.06, .78, .06, C.wood, x, 0, z, desk));
+const monitor = group(-.2, .81, -.12, desk);
+box(.2, .02, .14, C.ink, 0, 0, 0, monitor); box(.04, .3, .04, C.ink, 0, 0, -.02, monitor);
+box(.92, .56, .04, C.ink, 0, .24, 0, monitor);
+add(new THREE.PlaneGeometry(.86, .5), new THREE.MeshBasicMaterial({ map: tex(P('projects/wee-wonderer/wee-wonderer-thumbnail.jpg')) }), 0, .52, .022, monitor);
+surface('realtime', monitor, 0, .52, .024, .86, .5, 'screen');
+box(.5, .02, .16, 0xf4efe8, -.15, .81, .22, desk); // keyboard
+{
+  const side = voxelFace(false), top = voxelFace(true);
+  const block = add(new THREE.BoxGeometry(.22, .22, .22), [side, side, top, side, side, side], .62, .92, .05, desk); block.rotation.y = .5;
+}
+const mug = group(.4, .81, .25, desk); add(new THREE.CylinderGeometry(.06, .055, .13, 16), mat(C.lavender), 0, .065, 0, mug);
+let mixer;
+new GLTFLoader().loadAsync('assets/chibi.glb').then((gltf) => {
+  const m = gltf.scene, b = new THREE.Box3().setFromObject(m), s = .32 / (b.max.y - b.min.y);
+  m.scale.setScalar(s); m.position.set(.35, .81 - b.min.y * s, .05);
+  m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  desk.add(m); markZone(desk, 'realtime');
+  // face the viewer. The model's front is +Z: Wee Wonderer turns it with atan2(velocity.x, velocity.z) (controller.ts)
+  const at = m.getWorldPosition(new THREE.Vector3());
+  m.rotation.y = Math.atan2(HOME.pos.x - at.x, HOME.pos.z - at.z);
+  mixer = new THREE.AnimationMixer(m);
+  const idle = gltf.animations.find((c) => c.name === 'idle'); if (idle) mixer.clipAction(idle).play();
+});
+
+// ---- work: a corkboard above the desk with pinned shots and ID badges ----
+{
+  const board = zoneGroups.work = group(-1.35, 2.45, -2.99);
+  box(1.6, 1.05, .05, C.wood, 0, -.525, 0, board); box(1.5, .95, .06, C.cork, 0, -.475, .01, board);
+  const pin = (x, y, c) => add(new THREE.SphereGeometry(.025, 8, 6), mat(c), x, y, .1, board);
+  surface('work', board, 0, 0, .08, 1.5, .95, 'placards'); // the cork box is centred on the board's origin (box() lifts by half its height)
+  const shot = frame(board, -.33, .1, .55, .36, ZONES.work.items[0].img, 0xffffff); shot.rotation.z = .04; shot.position.z = .04; pin(-.33, .3, 0xd9574f);
+  const shot2 = frame(board, .38, -.05, .5, .34, ZONES.work.items[1].img, 0xffffff); shot2.rotation.z = -.05; shot2.position.z = .04; pin(.38, .14, 0x8b5cf6);
+  itemObjs.work = [shot, shot2];
+  [[-.45, -.3, 'logos/meta-logo.png'], [.1, -.33, 'logos/applied_intuition_inc_logo.jpeg']].forEach(([x, y, logo]) => {
+    const badge = frame(board, x, y, .2, .2, P(logo), 0xffffff); badge.position.z = .04; badge.rotation.z = rnd() * .2 - .1;
+    add(new THREE.BoxGeometry(.02, .22, .01), mat(0x8b5cf6), x, y + .21, .06, board); // lanyard
+  });
+}
+
+// ---- 3D art: a salon-hung gallery wall ----
+{
+  const wall = zoneGroups.art = group(1.35, 0, -2.98);
+  [[0, -.55, 2.55, .85, .6], [1, .45, 2.75, .5, .6], [2, -.75, 1.85, .45, .55], [3, .05, 1.75, .45, .55], [4, .85, 1.95, .5, .42]]
+    .forEach(([i, x, y, w, h]) => { (itemObjs.art ??= [])[i] = frame(wall, x, y, w, h, ZONES.art.items[i].img); });
+  surface('art', wall, .06, 2.26, .1, 2.3, 1.7, 'placards');
+  // a low credenza under it
+  box(2.1, .62, .45, C.wood, .05, 0, .2, wall);
+  [-.55, .05, .65].forEach((x) => box(.56, .5, .02, C.woodLight, x, .06, .43, wall));
+  const bust = group(-.7, .62, .2, wall); add(new THREE.SphereGeometry(.1, 16, 12), mat(0xf4efe8), 0, .26, 0, bust); add(new THREE.CylinderGeometry(.08, .12, .16, 12), mat(0xf4efe8), 0, .08, 0, bust);
+  const vase = group(.7, .62, .2, wall); add(new THREE.CylinderGeometry(.07, .1, .3, 14), mat(C.lavender), 0, .15, 0, vase);
+  for (let i = 0; i < 3; i++) stick(new THREE.Vector3(0, .25, 0), new THREE.Vector3((i - 1) * .08, .55, 0), .008, .006, 0x6f9e78, vase);
+}
+
+// ---- procedural: a planter whose plants are generated here, at load ----
+{
+  const bed = zoneGroups.procedural = group(2.05, 0, .55); bed.rotation.y = -.15;
+  box(1.5, .4, .7, C.wood, 0, 0, 0, bed); box(1.4, .04, .6, 0x6b4f3a, 0, .38, 0, bed);
+  // a chalkboard sign on the planter's front: the spot's content is written on it when you zoom in
+  box(.7, .3, .02, 0x3f4a3f, -.25, .05, .36, bed); box(.76, .02, .03, C.woodLight, -.25, .35, .36, bed);
+  surface('procedural', bed, -.25, .2, .375, .66, .26, 'sign');
+  // a little L-system-style tree: each branch splits in two or three, apples at the tips
+  (function branch(a, dir, len, r, depth) {
+    const b = a.clone().addScaledVector(dir, len); stick(a, b, r, r * .7, C.wood, bed);
+    if (depth === 0) {
+      leaf(.11, C.leaf[Math.floor(rnd() * 4)], bed, b.x, b.y, b.z, rnd(), rnd() * 6, rnd());
+      if (rnd() < .4) add(new THREE.SphereGeometry(.04, 10, 8), mat(C.cap), b.x, b.y - .05, b.z, bed);
+      return;
+    }
+    const kids = rnd() < .35 ? 3 : 2;
+    for (let i = 0; i < kids; i++) {
+      const d = dir.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), (rnd() - .5) * 1.1).applyAxisAngle(UP, (i / kids) * Math.PI * 2 + rnd()).normalize();
+      branch(b, d, len * .74, r * .7, depth - 1);
+    }
+  })(new THREE.Vector3(.4, .4, 0), UP.clone(), .45, .045, 5); // at the end away from the desk, so it never hides it
+  // mushrooms
+  for (let i = 0; i < 5; i++) {
+    const x = -.6 + i * .12 + rnd() * .05, z = (rnd() - .5) * .4, h = .1 + rnd() * .12, s = .07 + rnd() * .05;
+    add(new THREE.CylinderGeometry(.018, .025, h, 8), mat(0xf4efe8), x, .4 + h / 2, z, bed);
+    add(new THREE.SphereGeometry(s, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(C.cap), x, .4 + h, z, bed).scale.y = .7;
+    for (let k = 0; k < 4; k++) { const a = rnd() * 6; add(new THREE.SphereGeometry(.012, 6, 4), mat(0xffffff), x + Math.cos(a) * s * .55, .4 + h + s * .45, z + Math.sin(a) * s * .55, bed); }
+  }
+  // flowers
+  for (let i = 0; i < 4; i++) {
+    const x = -.05 + rnd() * .2, z = (rnd() - .5) * .45, h = .25 + rnd() * .15, top = new THREE.Vector3(x, .4 + h, z);
+    stick(new THREE.Vector3(x, .4, z), top, .01, .008, 0x6f9e78, bed);
+    add(new THREE.SphereGeometry(.025, 8, 6), mat(0xf6c453), top.x, top.y, top.z, bed);
+    for (let p = 0; p < 6; p++) { const a = p / 6 * Math.PI * 2; const pt = add(new THREE.SphereGeometry(.035, 8, 6), mat([0xc4b1ee, 0xf2b5c8][i % 2]), top.x + Math.cos(a) * .045, top.y, top.z + Math.sin(a) * .045, bed); pt.scale.set(1, .3, .6); pt.rotation.y = -a; }
+  }
+}
+
+let canvasMat; // the easel's canvas, so the sketchbook can flip through paintings on it
+// ---- sketchbook: the easel, holding one of your sketches ----
+{
+  const easel = zoneGroups.sketch = group(.5, 0, 2.3); // front-centre: clear of the camera's view of the desk and the armchair
+  easel.rotation.y = Math.atan2(HOME.pos.x - easel.position.x, HOME.pos.z - easel.position.z) - .3;
+  [[-.32, .15], [.32, -.15]].forEach(([x, rz]) => { const l = add(new THREE.BoxGeometry(.05, 2.1, .05), mat(C.wood), x, 1.05, 0, easel); l.rotation.z = rz; });
+  const back = add(new THREE.BoxGeometry(.05, 2, .05), mat(C.wood), 0, 1, -.38, easel); back.rotation.x = -.35;
+  box(.9, .04, .12, C.wood, 0, .85, .04, easel);
+  canvasMat = mat(0xffffff, { map: tex(ZONES.sketch.sketches[0]) });
+  add(new THREE.BoxGeometry(.7, .85, .03), canvasMat, 0, 1.32, .06, easel);
+  surface('sketch', easel, 0, 1.32, .08, .7, .85, 'easel');
+  const stool = group(.55, 0, .35, easel); box(.3, .04, .3, C.woodLight, 0, .5, 0, stool);
+  [[-.12, -.12], [.12, -.12], [-.12, .12], [.12, .12]].forEach(([x, z]) => box(.03, .5, .03, C.wood, x, 0, z, stool));
+  box(.2, .02, .14, 0xf7efe2, 0, .54, 0, stool); // palette
+  [0xd9574f, 0x8b5cf6, 0xf6c453, 0x6f9e78].forEach((c, i) => add(new THREE.SphereGeometry(.018, 6, 4), mat(c), -.06 + i * .04, .565, (i % 2) * .04 - .02, stool));
+}
+
+// ---- decor: big plant in the corner, hanging pothos ----
+{
+  const fig = group(-2.5, 0, -1.55);
+  add(new THREE.CylinderGeometry(.28, .22, .5, 20), mat(C.pot), 0, .25, 0, fig);
+  add(new THREE.CylinderGeometry(.03, .04, 1.7, 6), mat(C.wood), 0, 1.2, 0, fig);
+  for (let i = 0; i < 30; i++) { const a = rnd() * Math.PI * 2, r = .1 + rnd() * .4; leaf(.16 + rnd() * .08, C.leaf[i % 4], fig, Math.cos(a) * r, .8 + rnd() * 1.5, Math.sin(a) * r, rnd() - .5, a, rnd() - .5); }
+  const hang = group(.25, 3.55, -2.7);
+  add(new THREE.CylinderGeometry(.14, .1, .18, 14), mat(C.cream), 0, 0, 0, hang);
+  for (let v = 0; v < 3; v++) for (let i = 0; i < 9; i++) leaf(.07, C.leaf[(i + v) % 4], hang, (v - 1) * .12 + Math.sin(i * .9 + v) * .04, -.1 - i * (.11 + v * .03), .08, rnd() * .6, rnd() * 6, .4 + rnd() * .6);
+}
+
+// light: cool lavender ambient, dusk through the window, warm lamp
+scene.add(new THREE.HemisphereLight(0xf2eaff, 0xb59a84, 1.15));
+const dusk = new THREE.DirectionalLight(0xffb3a0, 1.1); dusk.position.set(-8, 5, 2); scene.add(dusk);
+
+// =====================================================================
+// Zones: which meshes belong to which spot, where its label sits, where the camera goes
+// =====================================================================
+function markZone(g, id) { g.traverse((o) => { if (o.isMesh) o.userData.zone = id; }); }
+const zoneInfo = {};
+for (const id of ORDER) {
+  const g = zoneGroups[id]; markZone(g, id);
+  const bounds = new THREE.Box3().setFromObject(g), center = bounds.getCenter(new THREE.Vector3());
+  const anchor = new THREE.Vector3(center.x, bounds.max.y + .15, center.z);
+  const back = HOME.pos.clone().sub(HOME.look).normalize();
+  zoneInfo[id] = { center, anchor, radius: bounds.getBoundingSphere(new THREE.Sphere()).radius, view: { pos: center.clone().addScaledVector(back, FOCUS_DIST), look: center } };
+}
+
+// =====================================================================
+// Painterly post: Kuwahara filter + paper tooth
+// =====================================================================
+const Kuwahara = {
+  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2() } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform vec2 resolution; varying vec2 vUv;
+    const int R = ${PAINT_RADIUS};
+    void quadrant(int x0, int y0, out vec3 mean, out float variance) {
+      vec3 m = vec3(0.0), s = vec3(0.0); vec2 px = 1.0 / resolution;
+      for (int j = 0; j <= R; j++) for (int i = 0; i <= R; i++) {
+        vec3 c = texture2D(tDiffuse, vUv + vec2(float(x0 + i), float(y0 + j)) * px).rgb; m += c; s += c * c;
+      }
+      float n = float((R + 1) * (R + 1)); m /= n; s = abs(s / n - m * m);
+      mean = m; variance = s.r + s.g + s.b;
+    }
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec3 m0, m1, m2, m3; float v0, v1, v2, v3;
+      quadrant(-R, -R, m0, v0); quadrant(0, -R, m1, v1); quadrant(-R, 0, m2, v2); quadrant(0, 0, m3, v3);
+      vec3 col = m0; float best = v0;
+      if (v1 < best) { best = v1; col = m1; } if (v2 < best) { best = v2; col = m2; } if (v3 < best) { col = m3; }
+      col += (hash(floor(vUv * resolution / 2.0)) - 0.5) * 0.035;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const paint = new ShaderPass(Kuwahara); composer.addPass(paint);
+composer.addPass(new OutputPass());
+
+let size = { w: 1, h: 1 };
+function resize() {
+  size = { w: innerWidth, h: innerHeight };
+  renderer.setSize(size.w, size.h); composer.setSize(size.w, size.h);
+  paint.uniforms.resolution.value.set(size.w, size.h);
+  camera.aspect = size.w / size.h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+// narrower screens back the home camera off so the whole room still fits across (on-screen width scales as aspect / distance)
+function fitHome() {
+  const k = Math.max(1, HOME_DESIGN.aspect / camera.aspect);
+  HOME.pos.copy(HOME.look).addScaledVector(HOME_DESIGN.pos.clone().sub(HOME.look), k);
+}
+fitHome();
+
+// =====================================================================
+// Content as entries: every spot's things, whichever way they are shown
+// =====================================================================
+// The prototype is served as plain files from the repo, not by Astro, so the real site's routes don't exist here:
+// site pages go to the live site, and files come from the repo's public/ folder
+const LIVE_SITE = 'https://samanthamlee.com', sitePage = (path) => LIVE_SITE + path;
+const RESUME = '../public/Samantha_Lee_Resume.pdf', EMAIL = 'mailto:smlee.graphics@gmail.com', LINKEDIN = 'https://www.linkedin.com/in/samantha-lee-1a5a5b172/';
+const HEADSHOT = P('about-me-headshot.JPG');
+const BIO = ["I'm a technical artist in San Francisco. I work on real-time graphics, procedural tools and pipelines for games, VR/AR and simulation.",
+  'I came to graphics through storytelling. Off the clock I paint landscapes and figures, play board games, and keep too many plants.'];
+const WINDOW_PIC = landscapeTexture(512, 420).image.toDataURL();
+const SUIT = { work: '#8b5cf6', realtime: '#5b7fc4', procedural: '#6f9e78', art: '#c97b63', sketch: '#d39a3a', about: '#8b7bc4', contact: '#c46f78' };
+function entries(id) {
+  const z = ZONES[id];
+  if (z.items) return z.items.map((it) => ({ t: it.t, sub: it.k, y: it.y, img: it.img, d: it.d }));
+  if (z.sketches) return z.sketches.map((img, i) => ({ t: z.sketchTitles[i], sub: 'sketchbook', img, d: 'A page from the sketchbook.' }));
+  if (z.about) return [{ t: "Hi, I'm Sam", sub: 'technical artist · SF', img: HEADSHOT, d: BIO.join(' ') }];
+  return [{ t: 'Email me', sub: 'say hi', img: WINDOW_PIC, href: EMAIL }, { t: 'Résumé', sub: 'PDF', img: WINDOW_PIC, href: RESUME }, { t: 'LinkedIn', sub: 'linkedin.com', img: WINDOW_PIC, href: LINKEDIN }];
+}
+// a link to an entry: real links go where they say; the rest open the project page
+const linkAttrs = (id, i) => { const e = entries(id)[i]; return `href="${e.href ?? '#'}" data-entry="${id}:${i}"${e.href?.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}`; };
+document.addEventListener('click', (ev) => {
+  const go = ev.target.closest('[data-go]'); if (go) { ev.preventDefault(); focus(go.dataset.go); return; }
+  const a = ev.target.closest('[data-entry]'); if (!a) return;
+  const [id, i] = a.dataset.entry.split(':');
+  if (entries(id)[+i].href) return;
+  ev.preventDefault(); openPage(id, +i, a);
+});
+
+// =====================================================================
+// UI: spot labels, menu
+// =====================================================================
+const $ = (id) => document.getElementById(id);
+const spotsEl = $('spots'), panel = $('panel');
+const spotEls = {};
+for (const id of ORDER) {
+  const b = document.createElement('button'); b.className = 'spot'; b.innerHTML = `<i></i><span>${ZONES[id].label}</span>`;
+  b.addEventListener('click', () => focus(id)); b.addEventListener('mouseenter', () => setHover(id)); b.addEventListener('mouseleave', () => setHover(null));
+  spotsEl.appendChild(b); spotEls[id] = b;
+}
+const menu = $('menu'), menuBtn = $('menuBtn');
+$('menuList').innerHTML = ORDER.map((id) => `<li><button data-id="${id}">${ZONES[id].label}<small>${ZONES[id].kicker}</small></button></li>`).join('') + `<li><button data-href="${RESUME}">Résumé (PDF)</button></li>`;
+menuBtn.addEventListener('click', () => { const open = menu.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); });
+menu.querySelectorAll('li button').forEach((b) => b.addEventListener('click', () => { menu.classList.remove('open'); if (b.dataset.id) focus(b.dataset.id); else location.href = b.dataset.href; }));
+$('backpill').addEventListener('click', () => unfocus());
+
+// =====================================================================
+// Camera
+// =====================================================================
+HOME.up = UP;
+const cam = { pos: HOME.pos.clone(), look: HOME.look.clone(), up: UP.clone(), off: new THREE.Vector2() };
+let move = null, focused = null, hovered = null;
+function goTo(view, off = new THREE.Vector2()) {
+  move = { from: { pos: cam.pos.clone(), look: cam.look.clone(), up: cam.up.clone(), off: cam.off.clone() }, to: { pos: view.pos, look: view.look, up: view.up ?? UP, off }, t0: performance.now() };
+}
+const screenOf = (v, out = new THREE.Vector2()) => { p.copy(v).project(camera); return out.set((p.x + 1) / 2 * size.w, (1 - p.y) / 2 * size.h); };
+const p = new THREE.Vector3();
+
+// =====================================================================
+// Ways of showing a spot's content. Each has open(id), close(), and optionally arrive(id) once the camera lands and update() every frame
+// =====================================================================
+const present = {};
+
+// ---- panel: the side panel from the first prototype ----
+const PANEL_W = 440;
+present.panel = {
+  open(id) {
+    const z = ZONES[id], head = `<button class="back" id="back">← back to the room</button><div class="kicker">${z.kicker}</div><h2>${z.label}</h2>`;
+    if (z.about) panel.innerHTML = head + `<div class="about"><img src="${HEADSHOT}" alt="Sam Lee" /></div>${BIO.map((b) => `<p class="intro">${b}</p>`).join('')}
+      <div class="btns"><a class="primary" href="${RESUME}">Résumé</a><a class="secondary" href="#" data-go="contact">Say hi</a></div>`;
+    else if (z.contact) panel.innerHTML = head + `<p class="intro">Open to technical art roles and fun collaborations. The window's always open.</p>
+      <div class="btns"><a class="primary" href="${EMAIL}">Email me</a><a class="secondary" href="${RESUME}">Résumé</a></div>`;
+    else if (z.sketches) panel.innerHTML = head + `<p class="intro">${z.intro}</p><div class="sketches">${z.sketches.map((s, i) => `<a ${linkAttrs(id, i)}><img src="${s}" alt="" /></a>`).join('')}</div>`;
+    else panel.innerHTML = head + `<p class="intro">${z.intro}</p><div class="items">${entries(id).map((e, i) => `
+      <a class="item" ${linkAttrs(id, i)}><img src="${e.img}" alt="" /><div><div class="meta">${e.y} · ${e.sub}</div><h3>${e.t}</h3><p>${e.d}</p></div></a>`).join('')}</div>`;
+    panel.querySelector('#back').addEventListener('click', unfocus);
+    goTo(zoneInfo[id].view, new THREE.Vector2(PANEL_W / 2, 0)); // centre the spot in what the panel leaves
+  },
+  close() {},
+};
+
+// ---- cards: the spot deals its projects into your hand, like a board game ----
+const cardsEl = $('cards'), cardsTitle = $('cardsTitle');
+const CARDS_SPOT_SHARE = .85, CARDS_SPOT_RAISE = .15; // how big the spot is, and how far it is raised above the hand
+const CARD_LIFT = 'translateY(-26px) rotate(0deg) scale(1.06)';
+let hand = [];
+present.cards = {
+  open(id) {
+    // frame the whole spot in the top part of the screen, so the hand fits below it
+    const { center, radius } = zoneInfo[id], back = HOME.pos.clone().sub(HOME.look).normalize();
+    const dist = radius / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * CARDS_SPOT_SHARE); // the spot's bounding sphere spans this share of the screen height
+    goTo({ pos: center.clone().addScaledVector(back, dist), look: center }, new THREE.Vector2(0, size.h * CARDS_SPOT_RAISE));
+    const list = entries(id), n = list.length;
+    const cw = Math.min(200, (size.w - 80) / (n + .4)), ch = cw * 1.42, gap = cw * 1.06, from = screenOf(zoneInfo[id].center);
+    hand = list.map((e, i) => {
+      const c = document.createElement('a'); c.className = 'card'; c.innerHTML = `<div class="art" style="background-image:url('${e.img}')">${e.y ? `<span class="yr">${e.y}</span>` : ''}</div><div class="stripe"></div><h3>${e.t}</h3><div class="k">${e.sub}</div>`;
+      for (const [k, v] of Object.entries({ href: e.href ?? '#', 'data-entry': `${id}:${i}` })) c.setAttribute(k, v);
+      if (e.href?.startsWith('http')) c.target = '_blank';
+      c.style.setProperty('--cw', cw + 'px'); c.style.setProperty('--suit', SUIT[id]);
+      const k = i - (n - 1) / 2;
+      c.dataset.home = `translate(${size.w / 2 + k * gap - cw / 2}px, ${size.h - ch - 34 + k * k * 7}px) rotate(${k * 3.5}deg)`;
+      c.style.transform = `translate(${from.x - cw / 2}px, ${from.y - ch / 2}px) rotate(${(rnd() - .5) * 40}deg) scale(.15)`;
+      c.style.opacity = 0; c.style.transitionDelay = `${.25 + i * .08}s`;
+      c.addEventListener('mouseenter', () => { c.style.transitionDelay = '0s'; c.style.transform = c.dataset.home + ' ' + CARD_LIFT; });
+      c.addEventListener('mouseleave', () => { c.style.transform = c.dataset.home; });
+      cardsEl.appendChild(c); return c;
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => hand.forEach((c) => { c.style.opacity = 1; c.style.transform = c.dataset.home; })));
+    cardsTitle.innerHTML = `<div class="kicker">${ZONES[id].kicker}</div><h2>${ZONES[id].label}</h2>`;
+    cardsTitle.style.top = (size.h - ch - 34 - 78) + 'px'; cardsTitle.classList.add('on');
+  },
+  close() {
+    const to = screenOf(zoneInfo[focused].center);
+    hand.forEach((c, i) => { c.style.transitionDelay = `${i * .04}s`; c.style.transform = `translate(${to.x}px, ${to.y}px) scale(.1)`; c.style.opacity = 0; setTimeout(() => c.remove(), 900); });
+    hand = []; cardsTitle.classList.remove('on');
+  },
+};
+
+// ---- notes: a paper tag pinned beside the spot, the camera barely moves ----
+const note = $('note'), noteLine = $('noteLine');
+const NOTE_GAP = 30, NOTE_CLEAR = .7, camRight = new THREE.Vector3();
+present.notes = {
+  open(id) {
+    const z = ZONES[id], v = zoneInfo[id].view;
+    goTo({ pos: HOME.pos.clone().lerp(v.pos, .4), look: HOME.look.clone().lerp(v.look, .6) });
+    const intro = z.intro ?? (z.about ? BIO[0] : "Open to technical art roles and fun collaborations.");
+    note.innerHTML = `<div class="kicker">${z.kicker}</div><h2>${z.label}</h2><p>${intro}</p><ul>${entries(id).map((e, i) => `<li><a ${linkAttrs(id, i)}><img src="${e.img}" alt="" /><span><b>${e.t}</b><small>${e.y ? e.y + ' · ' : ''}${e.sub}</small></span></a></li>`).join('')}</ul>`;
+    note.style.rotate = `${(rnd() - .5) * 3}deg`;
+    note.classList.add('on'); noteLine.classList.add('on');
+  },
+  update() {
+    const { center, radius } = zoneInfo[focused], at = screenOf(center), w = note.offsetWidth, h = note.offsetHeight;
+    // clear the spot's visible edge: its bounding sphere's screen radius (shrunk, since spheres overestimate flat things), plus a gap
+    const edge = screenOf(center.clone().addScaledVector(camRight.setFromMatrixColumn(camera.matrixWorld, 0), radius * NOTE_CLEAR), new THREE.Vector2());
+    const gap = Math.abs(edge.x - at.x) + NOTE_GAP, right = at.x + gap + w < size.w - 24;
+    const x = right ? at.x + gap : Math.max(24, at.x - gap - w), y = THREE.MathUtils.clamp(at.y - h / 2, 72, size.h - h - 72);
+    note.style.left = x + 'px'; note.style.top = y + 'px';
+    const ex = right ? x : x + w, ey = THREE.MathUtils.clamp(at.y, y + 20, y + h - 20), dx = ex - at.x, dy = ey - at.y;
+    noteLine.style.width = Math.hypot(dx, dy) + 'px'; noteLine.style.transform = `translate(${at.x}px, ${at.y}px) rotate(${Math.atan2(dy, dx)}rad)`;
+  },
+  close() { note.classList.remove('on'); noteLine.classList.remove('on'); },
+};
+
+// ---- zoom: the camera flies up to the object and its content is drawn on it ----
+const zoomEl = $('zoom');
+const FILL = { placards: .62, easel: .5 }, FILL_DEFAULT = .55; // how much of the screen the surface takes; some leave room for labels around it
+const sketchTex = {}; let sketchIndex = 0;
+function showSketch(i) {
+  const list = ZONES.sketch.sketches; sketchIndex = (i + list.length) % list.length;
+  canvasMat.map = sketchTex[sketchIndex] ??= tex(list[sketchIndex]); canvasMat.needsUpdate = true;
+  const cap = zoomEl.querySelector('.cap'); if (cap) cap.innerHTML = capHTML();
+}
+const capHTML = () => `<b>${ZONES.sketch.sketchTitles[sketchIndex]}</b><small>${sketchIndex + 1} of ${ZONES.sketch.sketches.length}</small><br><a href="${sitePage('/art/sketchbook')}" target="_blank" rel="noopener">open the whole sketchbook →</a>`;
+function surfaceHTML(id, kind) {
+  const z = ZONES[id], list = entries(id), head = `<div class="surface-head"><div class="kicker">${z.kicker}</div><h2>${z.label}</h2></div>`;
+  switch (kind) {
+    case 'screen': return head + `<div class="bar"><i></i><i></i><i></i>~/sam/real-time</div><div class="apps" style="--n:${list.length}">${list.map((e, i) => `<a class="app" ${linkAttrs(id, i)}><div style="background-image:url('${e.img}')"></div><b>${e.t}</b><small>${e.y} · ${e.sub}</small></a>`).join('')}</div>`;
+    case 'sign': return `<h2>${z.label}</h2>${list.map((e, i) => `<a ${linkAttrs(id, i)}>${e.t}<small>${e.y}</small></a>`).join('')}`;
+    case 'book': return head + `<div class="pg left"><img src="${HEADSHOT}" alt="Sam Lee" /><h2>Hi, I'm Sam</h2><p>technical artist<br>San Francisco</p></div><div class="pg">${BIO.map((b) => `<p>${b}</p>`).join('')}<div class="btns"><a href="${RESUME}">Résumé</a><a href="#" data-go="contact">Say hi</a></div></div>`;
+    case 'glass': return `<h2>Say hi</h2><p>Open to technical art roles and fun collaborations. The window's always open.</p><div class="btns"><a href="${EMAIL}">Email</a><a href="${RESUME}">Résumé</a><a href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a></div>`;
+    case 'easel': return head + `<button class="flip l" data-flip="-1" aria-label="previous">‹</button><button class="flip r" data-flip="1" aria-label="next">›</button><div class="cap">${capHTML()}</div>`;
+    default: return head; // placards: the things in the room are the content, each gets a label
+  }
+}
+let zoomed = null;
+present.zoom = {
+  open(id) {
+    const s = surfaces[id], { w, h, kind } = s.userData;
+    const center = s.getWorldPosition(new THREE.Vector3()), q = s.getWorldQuaternion(new THREE.Quaternion());
+    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(q), up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = Math.max(h / 2 / tanHalf, w / 2 / (tanHalf * camera.aspect)) / (FILL[kind] ?? FILL_DEFAULT);
+    goTo({ pos: center.clone().addScaledVector(normal, dist), look: center, up });
+    const el = document.createElement('div'); el.className = `surface s-${kind}${kind === 'easel' ? ' s-around' : ''}`;
+    el.innerHTML = surfaceHTML(id, kind); zoomEl.appendChild(el);
+    el.querySelectorAll('[data-flip]').forEach((b) => b.addEventListener('click', () => showSketch(sketchIndex + +b.dataset.flip)));
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => new THREE.Vector3(x * w / 2, y * h / 2, 0));
+    const placards = (itemObjs[id] ?? []).map((obj, i) => {
+      const b = new THREE.Box3().setFromObject(obj), e = entries(id)[i];
+      const pl = document.createElement('a'); pl.className = 'placard'; pl.innerHTML = `<b>${e.t}</b><small>${e.y} · ${e.sub}</small>`;
+      for (const [k, v] of Object.entries({ href: '#', 'data-entry': `${id}:${i}` })) pl.setAttribute(k, v);
+      zoomEl.appendChild(pl);
+      return { el: pl, at: new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y, b.max.z) };
+    });
+    zoomed = { id, s, el, corners, placards };
+  },
+  arrive() { zoomed.el.classList.add('on'); zoomed.placards.forEach((pl) => pl.el.classList.add('on')); },
+  update() {
+    const { s, el, corners, placards } = zoomed; let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const v = new THREE.Vector3(), sp = new THREE.Vector2();
+    for (const c of corners) { screenOf(v.copy(c).applyMatrix4(s.matrixWorld), sp); x0 = Math.min(x0, sp.x); x1 = Math.max(x1, sp.x); y0 = Math.min(y0, sp.y); y1 = Math.max(y1, sp.y); }
+    Object.assign(el.style, { left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
+    for (const pl of placards) { screenOf(pl.at, sp); pl.el.style.left = sp.x + 'px'; pl.el.style.top = sp.y + 'px'; }
+  },
+  close() {
+    const gone = [zoomed.el, ...zoomed.placards.map((pl) => pl.el)];
+    gone.forEach((e) => e.classList.remove('on')); setTimeout(() => gone.forEach((e) => e.remove()), 400); zoomed = null;
+  },
+};
+
+// =====================================================================
+// The project page: a normal readable page, reached one of three ways
+// =====================================================================
+const page = $('page');
+const DIVE_PUSH = .55;        // dive: how far the camera keeps going toward the object as the page grows out of it
+const SCROLL_PEEK = 96;       // scroll: how much of the room stays visible above the page, in pixels
+const SCROLL_PARALLAX = .3;   // scroll: the room drifts up at this share of the scroll speed
+const MIN_GUTTER = 150;       // around: narrower than this either side of the column, and the room moves to a strip on top
+const MIN_AROUND_DIST = .25;  // around: the camera may move in to this share of the home distance to fill the gutters
+const GUTTER_RAYS = { cols: 4, rows: 9 }; // around: the rays per gutter that check it shows the room and not the background
+const STRIP_FIT = .8;         // strip and sheet: the object is framed to fill this share of the strip of room left above the page
+function screenBox(box) {     // the screen rectangle a 3D box covers
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity; const v = new THREE.Vector3(), sp = new THREE.Vector2();
+  for (let k = 0; k < 8; k++) {
+    screenOf(v.set(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z), sp);
+    left = Math.min(left, sp.x); right = Math.max(right, sp.x); top = Math.min(top, sp.y); bottom = Math.max(bottom, sp.y);
+  }
+  return { left, top, right, bottom };
+}
+// where the page grows from: the thing in the room that stands for the project if there is one, else the surface or link that was clicked
+function sourceRect(id, i, el) {
+  if (zoomed?.id === id) { const obj = itemObjs[id]?.[i]; return obj ? screenBox(new THREE.Box3().setFromObject(obj)) : zoomed.el.getBoundingClientRect(); }
+  return el.getBoundingClientRect();
+}
+const insetOf = (r) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 10px)`;
+const camNow = () => ({ pos: cam.pos.clone(), look: cam.look.clone(), up: cam.up.clone(), off: cam.off.clone() });
+
+// frame the object you came from into a strip of room at the top of the screen: back off until it fits (screen size scales as
+// 1 / distance) and lift it into the strip
+function frameInStrip(st, strip) {
+  const { pos, look, up } = st.saved;
+  const r = zoomed?.id === st.id ? zoomed.el.getBoundingClientRect() : screenBox(new THREE.Box3().setFromObject(zoneGroups[st.id]));
+  const pull = Math.max(1, (r.bottom - r.top) / (strip * STRIP_FIT));
+  goTo({ pos: look.clone().addScaledVector(pos.clone().sub(look), pull), look, up }, new THREE.Vector2(0, size.h / 2 - strip / 2));
+}
+const cssPx = (name) => { const probe = document.createElement('div'); probe.style.height = `var(${name})`; document.body.appendChild(probe); const h = probe.offsetHeight; probe.remove(); return h; };
+
+// around: frame the room so it fills both gutters beside the column, panned toward the spot you came from.
+// Tested by measuring: rays through each gutter must all hit the room's floor or walls. Starts at the home distance and moves in until
+// that holds; at each distance it tries pans nearest the one that puts the spot in its gutter first.
+const probeCam = new THREE.PerspectiveCamera(), probeRay = new THREE.Raycaster(), probeNdc = new THREE.Vector2();
+function gutterCovered(cam, gutterPx) {
+  const xs = [], g = gutterPx / size.w * 2;
+  for (let c = 0; c < GUTTER_RAYS.cols; c++) { const t = (c + .5) / GUTTER_RAYS.cols * g; xs.push(-1 + t, 1 - t); }
+  for (const x of xs) for (let r = 0; r < GUTTER_RAYS.rows; r++) {
+    probeRay.setFromCamera(probeNdc.set(x, -1 + (r + .5) / GUTTER_RAYS.rows * 2), cam);
+    if (!probeRay.intersectObject(room, true).length) return false;
+  }
+  return true;
+}
+function aroundView(st) {
+  const gutter = (size.w - cssPx('--column')) / 2;
+  const dir = HOME.pos.clone().sub(HOME.look), dHome = dir.length(); dir.normalize();
+  const right = new THREE.Vector3().crossVectors(UP, dir).normalize();
+  const spot = zoneInfo[st.id].center, tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+  probeCam.copy(camera); probeCam.clearViewOffset();
+  const place = (d, u) => { const look = HOME.look.clone().addScaledVector(right, u); probeCam.position.copy(look).addScaledVector(dir, d); probeCam.up.copy(UP); probeCam.lookAt(look); probeCam.updateMatrixWorld(); return look; };
+  const spotU = spot.clone().sub(HOME.look).dot(right);
+  // first look for a framing that also keeps the spot inside its gutter (moving in closer if that's what it takes); failing that, any framing that fills the gutters
+  for (const keepSpot of [true, false]) for (let d = dHome; d > dHome * MIN_AROUND_DIST; d *= .94) {
+    // the pan that puts the spot in the middle of the nearer gutter: a gutter's centre sits this far from the screen's centre, in world units at distance d
+    const worldPerPx = 2 * d * tanH / size.w, toGutter = (size.w / 2 - gutter / 2) * worldPerPx, side = Math.sign(spotU) || 1;
+    const ideal = spotU - side * toGutter, slack = gutter / 2 * worldPerPx; // within the slack, the spot's centre is still in the gutter
+    const tries = Array.from({ length: 25 }, (_, k) => ideal + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .25).filter((u) => !keepSpot || Math.abs(u - ideal) <= slack);
+    for (const u of tries) {
+      const look = place(d, u);
+      if (gutterCovered(probeCam, gutter)) return [{ pos: probeCam.position.clone(), look, up: UP }, new THREE.Vector2()];
+    }
+  }
+  return [{ pos: HOME.pos.clone(), look: HOME.look.clone(), up: UP }, new THREE.Vector2()]; // never happens with this room; the home view as a fallback
+}
+
+// the scroll family: the page sits below the room, and arriving at it is a scroll down; scrolling back to the top is the way back
+function scrollWay({ label, land = () => innerHeight - SCROLL_PEEK, parallax = true, html, onOpen, onClose, onScroll }) {
+  return {
+    label, html, scrolly: true, parallax, crumb: '↑ back up to the room',
+    open(st) {
+      page.classList.add('open'); page.scrollTop = 0; onOpen?.(st);
+      requestAnimationFrame(() => page.scrollTo({ top: land(st), behavior: 'smooth' }));
+      st.onScroll = () => {
+        onScroll?.(st);
+        if (page.scrollTop > innerHeight / 2) st.armed = true;
+        if (st.armed && page.scrollTop < 4) closePage(); // scrolled all the way back up to the room
+      };
+      page.addEventListener('scroll', st.onScroll);
+    },
+    close(st, instant = false) { // instant: no scroll back up, for re-laying the page when the screen changes size
+      page.removeEventListener('scroll', st.onScroll); onClose?.(st);
+      const finish = () => { page.classList.remove('open'); host.style.transform = ''; };
+      if (instant || page.scrollTop < 4) return finish();
+      page.addEventListener('scrollend', finish, { once: true }); page.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+  };
+}
+
+// one long page: every category as a section, landing on the project that was clicked
+const LONG_ORDER = ORDER;
+function longHTML(id, i) {
+  const tabs = `<nav class="tabs"><button class="crumb" id="crumb">↑ the room</button>${LONG_ORDER.map((z) => `<button data-sec="${z}">${ZONES[z].label}</button>`).join('')}</nav>`;
+  return tabs + LONG_ORDER.map((zid) => {
+    const z = ZONES[zid], intro = z.intro ?? (z.about ? BIO.join(' ') : 'Open to technical art roles and fun collaborations.');
+    const rows = z.contact ? `<div class="btns">${entries(zid).map((e) => `<a href="${e.href}"${e.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${e.t}</a>`).join('')}</div>`
+      : entries(zid).map((e, k) => `<article class="row" id="e-${zid}-${k}"><img src="${e.img}" alt="" /><div><div class="meta">${e.y ? e.y + ' · ' : ''}${e.sub}</div><h3>${e.t}</h3><p>${e.d}</p></div></article>`).join('');
+    return `<section id="sec-${zid}"><div class="kicker">${z.kicker}</div><h2>${z.label}</h2><p class="lede">${intro}</p>${rows}</section>`;
+  }).join('');
+}
+const tabsHeight = () => page.querySelector('.tabs')?.offsetHeight ?? 0;
+const scrollTopOf = (el) => page.scrollTop + el.getBoundingClientRect().top - tabsHeight() - 16;
+function markTab() {
+  const cut = tabsHeight() + 60; let here = LONG_ORDER[0];
+  for (const z of LONG_ORDER) if (page.querySelector(`#sec-${z}`).getBoundingClientRect().top <= cut) here = z;
+  page.querySelectorAll('.tabs [data-sec]').forEach((b) => b.classList.toggle('here', b.dataset.sec === here));
+}
+
+const pageWays = {
+  dive: {
+    label: 'diving in',
+    open(st) {
+      page.style.transition = 'none'; page.style.clipPath = insetOf(st.from); page.classList.add('open');
+      page.offsetWidth; page.style.transition = ''; page.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+      const { pos, look, up, off } = st.saved; goTo({ pos: pos.clone().lerp(look, DIVE_PUSH), look, up }, off);
+    },
+    close(st) {
+      page.scrollTop = 0; page.style.clipPath = insetOf(st.from);
+      goTo(st.saved, st.saved.off);
+      closeTimer = setTimeout(() => page.classList.remove('open'), 700);
+    },
+  },
+  scroll: scrollWay({ label: 'scrolling down' }),
+  strip: scrollWay({
+    label: 'scroll + room strip',
+    parallax: false, // the camera frames the object into the strip instead
+    land: () => innerHeight - cssPx('--strip'),
+    onOpen(st) {
+      $('stripPills').innerHTML = ORDER.map((z) => `<button data-jump="${z}" class="${z === st.id ? 'here' : ''}">${ZONES[z].label}</button>`).join('');
+      // frame the object in the part of the strip above the row of pills
+      const nav = $('stripnav'), below = nav.getBoundingClientRect().bottom - $('stripPills').getBoundingClientRect().top;
+      frameInStrip(st, cssPx('--strip') - below);
+    },
+    onClose(st) { goTo(st.saved, st.saved.off); },
+  }),
+  around: {
+    ...scrollWay({
+      label: 'scroll + room around', parallax: false, // the room shows at the sides the whole time, so it stays put
+      onOpen: (st) => goTo(...aroundView(st)),
+      onClose: (st) => goTo(st.saved, st.saved.off),
+    }),
+    resolve: () => (innerWidth - cssPx('--column')) / 2 < MIN_GUTTER ? 'strip' : 'around', // no room for gutters: pin a strip of room on top instead
+    reframe: (st) => { const [v, off] = aroundView(st); cam.pos.copy(v.pos); cam.look.copy(v.look); cam.up.copy(v.up); cam.off.copy(off); move = null; },
+  },
+  long: scrollWay({
+    label: 'one long page',
+    html: longHTML,
+    land: (st) => scrollTopOf(page.querySelector(`#e-${st.id}-${st.i}`) ?? page.querySelector(`#sec-${st.id}`)),
+    onOpen(st) {
+      page.querySelector(`#e-${st.id}-${st.i}`)?.classList.add('target');
+      page.querySelectorAll('.tabs [data-sec]').forEach((b) => b.addEventListener('click', () => page.scrollTo({ top: scrollTopOf(page.querySelector(`#sec-${b.dataset.sec}`)), behavior: 'smooth' })));
+    },
+    onScroll: markTab,
+  }),
+  sheet: {
+    label: 'a pull-up sheet',
+    open(st) { page.classList.add('open'); frameInStrip(st, parseFloat(getComputedStyle(page).top)); },
+    close(st) { page.classList.remove('open'); goTo(st.saved, st.saved.off); },
+  },
+};
+let pageWay = 'dive', pageState = null, closeTimer;
+// the scroll family: the room drifts up behind the page as it scrolls over it
+page.addEventListener('scroll', () => { if (pageWays[pageState?.way]?.parallax) host.style.transform = `translateY(${-page.scrollTop * SCROLL_PARALLAX}px)`; });
+$('stripUp').addEventListener('click', () => closePage());
+$('stripPills').addEventListener('click', (e) => { const b = e.target.closest('[data-jump]'); if (b) { closePage(); focus(b.dataset.jump); } });
+function openPage(id, i, el, saved = camNow()) { // saved: the view to come back to, kept when the page is re-laid on resize
+  const wayId = pageWays[pageWay].resolve?.() ?? pageWay, way = pageWays[wayId], e = entries(id)[i], z = ZONES[id];
+  $('pageInner').innerHTML = way.html ? way.html(id, i) : `<button class="crumb" id="crumb">${way.crumb ?? '← back to the room'}</button>
+    <div class="kicker">${z.label} · ${z.kicker}</div><h1>${e.t}</h1><p class="lede">${e.d}</p>
+    <img class="hero" src="${e.img}" alt="" />
+    <div class="stub">prototype: the project's full write-up (from the current site's /projects page) goes here, as a normal scrolling page.<br>${e.y ? e.y + ' · ' : ''}${e.sub}</div>`;
+  $('crumb').addEventListener('click', closePage);
+  clearTimeout(closeTimer); page.style.clipPath = '';
+  page.className = `page ${wayId}${way.scrolly ? ' scrolly' : ''}${zoomed?.id === id ? ' k-' + zoomed.s.userData.kind : ''}`;
+  pageState = { way: wayId, id, i, from: el ? sourceRect(id, i, el) : null, saved };
+  document.body.classList.add('paged'); document.body.dataset.way = wayId; setHover(null);
+  way.open(pageState);
+}
+function closePage() {
+  if (!pageState) return;
+  const st = pageState; pageState = null;
+  document.body.classList.remove('paged'); pageWays[st.way].close(st);
+}
+const paged = () => pageState !== null;
+// while a page is open, a click on the room still showing around it (above a sheet, above a scrolled page) closes the page, and does nothing else
+document.addEventListener('click', (e) => {
+  if (!paged() || page.querySelector('.paper').contains(e.target) || e.target.closest('#stripnav')) return;
+  e.stopPropagation(); e.preventDefault(); closePage();
+}, true);
+
+// =====================================================================
+// Focus: one spot at a time, shown the current mode's way
+// =====================================================================
+const MODES = { panel: 'side panel', cards: 'cards', notes: 'paper note', zoom: 'on the object' };
+const [hashMode, hashWay] = location.hash.slice(1).split('/');
+let mode = hashMode in MODES ? hashMode : 'zoom';
+if (hashWay in pageWays) pageWay = hashWay;
+const pageSwEl = $('pagesw');
+for (const [w, { label }] of Object.entries(pageWays)) {
+  const b = document.createElement('button'); b.textContent = label; b.dataset.way = w;
+  b.addEventListener('click', () => { pageWay = w; syncSwitchers(); }); pageSwEl.appendChild(b);
+}
+function syncSwitchers() {
+  history.replaceState(null, '', `#${mode}/${pageWay}`);
+  modesEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+  pageSwEl.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.way === pageWay));
+}
+const modesEl = $('modes');
+for (const [m, label] of Object.entries(MODES)) {
+  const b = document.createElement('button'); b.textContent = label; b.dataset.mode = m;
+  b.addEventListener('click', () => setMode(m)); modesEl.appendChild(b);
+}
+function setMode(m) {
+  const id = focused; if (id) present[mode].close();
+  mode = m; syncSwitchers();
+  document.body.className = document.body.className.replace(/\bmode-\w+/g, '').trim() + ' mode-' + m;
+  if (id) { focused = null; focus(id); }
+}
+function focus(id) {
+  if (focused) present[mode].close();
+  focused = id; setHover(null); closePage();
+  document.body.classList.add('focused'); document.body.classList.toggle('showback', mode !== 'panel');
+  $('hint').style.opacity = 0;
+  present[mode].open(id);
+}
+function unfocus() {
+  if (!focused) return;
+  present[mode].close(); focused = null;
+  document.body.classList.remove('focused', 'showback'); goTo(HOME);
+}
+setMode(mode);
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  menu.classList.remove('open');
+  if (paged()) closePage(); else if (focused) unfocus();
+});
+addEventListener('keydown', (e) => { if (focused === 'sketch' && mode === 'zoom' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) showSketch(sketchIndex + (e.key === 'ArrowRight' ? 1 : -1)); });
+addEventListener('resize', () => {
+  fitHome();
+  if (paged()) {
+    // keep reading: reframe the room for the new size, or, if the screen crossed between gutters and a strip, re-lay the page the other way
+    const st = pageState, want = pageWays[pageWay].resolve?.() ?? pageWay;
+    if (want === st.way) pageWays[st.way].reframe?.(st);
+    else { pageState = null; pageWays[st.way].close(st, true); openPage(st.id, st.i, null, st.saved); }
+    return;
+  }
+  if (focused) { const id = focused; present[mode].close(); focused = null; focus(id); }
+  else if (!move) cam.pos.copy(HOME.pos);
+});
+
+// =====================================================================
+// Hover
+// =====================================================================
+const tinted = new Map(); // mesh → its own emissive, to restore after hover
+function setHover(id) {
+  if (id === hovered) return;
+  hovered = id;
+  for (const [m, orig] of tinted) { m.material.emissive.copy(orig.color); m.material.emissiveIntensity = orig.intensity; }
+  tinted.clear();
+  for (const [zid, el] of Object.entries(spotEls)) el.classList.toggle('hot', zid === id);
+  renderer.domElement.style.cursor = id ? 'pointer' : 'default';
+  if (!id || focused) return;
+  zoneGroups[id].traverse((m) => {
+    if (!m.isMesh || !m.material.emissive) return;
+    tinted.set(m, { color: m.material.emissive.clone(), intensity: m.material.emissiveIntensity });
+    m.material.emissive.copy(HOVER_TINT); m.material.emissiveIntensity = HOVER_GLOW;
+  });
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), pointer = { x: 0, y: 0 };
+function zoneAt(e) {
+  ndc.set(e.clientX / size.w * 2 - 1, -(e.clientY / size.h) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(Object.values(zoneGroups), true)[0];
+  return hit?.object.userData.zone ?? null;
+}
+renderer.domElement.addEventListener('pointermove', (e) => { if (paged()) return; pointer.x = e.clientX / size.w * 2 - 1; pointer.y = -(e.clientY / size.h) * 2 + 1; if (!focused) setHover(zoneAt(e)); });
+renderer.domElement.addEventListener('click', (e) => {
+  const id = zoneAt(e); if (id && id !== focused) focus(id); else if (!id && focused) unfocus();
+});
+
+// =====================================================================
+// Loop
+// =====================================================================
+// spot labels sit at their anchors; where two would overlap (small screens), the lower one moves down until it clears
+const SPOT_GAP = 4;
+const SPOT_SLOP = .5; // overlaps smaller than this don't count. Without it, float rounding can leave a label that was just moved clear still
+                      // reading as overlapping by a hair, and the loop below moves it to the same place forever (this froze the page)
+function placeSpots() {
+  const placed = ORDER.map((id) => { screenOf(zoneInfo[id].anchor, spotAt); const el = spotEls[id]; return { el, x: spotAt.x, y: spotAt.y, w: el.offsetWidth, h: el.offsetHeight }; })
+    .sort((a, b) => a.y - b.y);
+  placed.forEach((s, k) => {
+    const need = (o) => (s.h + o.h) / 2 + SPOT_GAP;
+    const hits = (o) => Math.abs(s.x - o.x) < (s.w + o.w) / 2 - SPOT_SLOP && Math.abs(s.y - o.y) < need(o) - SPOT_SLOP;
+    // moving down can meet another label already placed, so repeat. Each move lowers this label by more than SPOT_SLOP, so it ends
+    for (let o; (o = placed.slice(0, k).find(hits));) s.y = o.y + need(o);
+    s.el.style.left = s.x + 'px'; s.el.style.top = s.y + 'px';
+  });
+}
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const timer = new THREE.Timer(), spotAt = new THREE.Vector2();
+renderer.setAnimationLoop(() => {
+  timer.update(); mixer?.update(timer.getDelta());
+  if (move) {
+    const t = Math.min((performance.now() - move.t0) / 1000 / MOVE_SECONDS, 1), k = ease(t);
+    cam.pos.lerpVectors(move.from.pos, move.to.pos, k); cam.look.lerpVectors(move.from.look, move.to.look, k);
+    cam.up.lerpVectors(move.from.up, move.to.up, k).normalize(); cam.off.lerpVectors(move.from.off, move.to.off, k);
+    if (t === 1) { move = null; if (focused) present[mode].arrive?.(focused); }
+  }
+  // a little parallax with the pointer: less when focused, none when content sits on an object
+  const sway = !focused ? .6 : mode === 'zoom' ? 0 : .15;
+  camera.position.set(cam.pos.x + pointer.x * sway, cam.pos.y + pointer.y * sway * .5, cam.pos.z - pointer.x * sway * .7);
+  camera.up.copy(cam.up); camera.lookAt(cam.look);
+  if (cam.off.x || cam.off.y) camera.setViewOffset(size.w, size.h, cam.off.x, cam.off.y, size.w, size.h); else camera.clearViewOffset();
+  camera.updateMatrixWorld();
+
+  placeSpots();
+  if (focused) present[mode].update?.();
+  composer.render();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Concept D · Painted diorama</title>
+<link rel="stylesheet" href="shared.css" />
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+<style>
+  .stage { background: #efe6f4; box-shadow: 0 30px 70px -34px #2b233899; }
+  .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 22px; box-shadow: inset 0 0 60px #2b233822; }
+  .tip { position: absolute; transform: translate(-50%, -130%); background: #fffdf9; border: 1.5px solid var(--ink); border-radius: 10px; padding: 5px 10px; font: 500 13px Inter; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2; }
+  .tip.show { opacity: 1; }
+  .tip small { color: var(--muted); font: 11px 'JetBrains Mono', monospace; margin-left: 6px; }
+</style>
+</head>
+<body>
+  <nav class="top"><span class="mark">Sam Lee<span>.</span></span><div class="links"><a href="#">Work</a><a href="#">Sketchbook</a><a href="#">About</a><a href="#">Résumé</a></div></nav>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>I make <em>cozy worlds</em> and the tools that build them.</h1>
+        <p class="lede">Technical artist in San Francisco. Procedural tools, real-time environments, and the pipelines that ship them, for games, VR and simulation.</p>
+        <div class="creds"><span><img src="../public/images/logos/meta-logo.png" alt="" />Meta Reality Labs</span><span><img src="../public/images/logos/applied_intuition_inc_logo.jpeg" alt="" />Applied Intuition</span></div>
+        <div class="cta"><a class="primary" href="#">See my work</a><a class="secondary" href="#">About me</a></div>
+      </div>
+      <div>
+        <div class="stage" id="stage"><div class="tip" id="tip"></div></div>
+        <div class="caption">real-time three.js, painted by a Kuwahara filter · the frames are my projects · click the lamp</div>
+      </div>
+    </section>
+    <div class="section-head"><h2>Selected work</h2><a href="#">All projects →</a></div>
+    <div class="work" id="work"></div>
+  </div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { WORK, renderWork } from './shared.js';
+
+renderWork(document.getElementById('work'));
+
+// ---- palette (your room: neutral, lavender, plants, warm lamp light) ----
+const C = {
+  floor: 0xe3cfb6, wall: 0xeee5f5, wallSide: 0xe6dcf1, trim: 0xfaf6f0,
+  sage: 0x9cb89a, leaf: [0x5f8f6a, 0x6f9e78, 0x7fae86, 0x4f7d5c], pot: 0xc98b6b,
+  lavender: 0xc4b1ee, wood: 0xb98b67, cream: 0xf7efe2, ink: 0x3e3463, lampLight: 0xffc98a,
+};
+const PAINT_RADIUS = 4; // Kuwahara window, in pixels: bigger reads as broader brush strokes
+
+// ---- renderer ----
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1); // the paint filter sets the look; extra pixels only cost time
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xefe6f4);
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+const HOME = new THREE.Vector3(7.2, 5.2, 8.4), LOOK = new THREE.Vector3(-.4, 1.35, -.6);
+
+// ---- helpers ----
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .9, ...extra });
+function add(geo, material, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(geo, material); m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+const box = (w, h, d, color, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), mat(color), x, y + h / 2, z, parent);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---- the room: a cut-away corner ----
+box(6, .2, 6, C.floor, 0, -.2, 0);
+box(6, 4, .2, C.wall, 0, 0, -3.1);
+box(.2, 4, 6, C.wallSide, -3.1, 0, 0);
+box(6, .18, .06, C.trim, 0, 0, -2.98); box(.06, .18, 6, C.trim, -2.98, 0, 0);
+add(new THREE.CylinderGeometry(1.5, 1.5, .03, 48), mat(C.lavender), .2, .015, .4);
+
+// window on the side wall, looking out on a dusk landscape
+function landscapeTexture(w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  ['#3b2f5c', '#5b4377', '#8a5578', '#c46f78', '#f0a07f', '#f8c495'].forEach((c, i, a) => { g.fillStyle = c; g.fillRect(0, i * h * .62 / a.length, w, h * .62 / a.length + 1); });
+  g.fillStyle = '#ffe0b0'; g.beginPath(); g.arc(w * .65, h * .58, w * .07, 0, 7); g.fill();
+  ['#6b5590', '#4a3b70', '#30284f', '#1f1a36'].forEach((c, i) => {
+    g.fillStyle = c; g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += w / 40) g.lineTo(x, h * (.55 + i * .1) - Math.sin(x / w * 6 + i * 2) * h * .04 - Math.sin(x / w * 17 + i) * h * .015);
+    g.lineTo(w, h); g.fill();
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const win = new THREE.Group(); win.position.set(-2.99, 2.25, .2); win.rotation.y = Math.PI / 2; scene.add(win);
+add(new THREE.PlaneGeometry(1.7, 1.4), new THREE.MeshBasicMaterial({ map: landscapeTexture(512, 420) }), 0, 0, .01, win);
+[[0, .74, 1.86, .08], [0, -.74, 1.86, .12], [-.89, 0, .08, 1.5], [.89, 0, .08, 1.5], [0, 0, .05, 1.4]].forEach(([x, y, w, h]) => add(new THREE.BoxGeometry(w, h, .08), mat(C.trim), x, y, .04, win));
+
+// framed work on the back wall: the projects themselves
+const loader = new THREE.TextureLoader();
+const frames = [];
+[[0, -1.25, 2.35, 1.25, .85], [3, .3, 2.55, .85, .85], [4, 1.25, 2.1, .7, .9], [1, .15, 1.65, .7, .45]].forEach(([wi, x, y, w, h]) => {
+  const w0 = WORK[wi]; const g = new THREE.Group(); g.position.set(x, y, -2.98); scene.add(g);
+  add(new THREE.BoxGeometry(w + .12, h + .12, .06), mat(C.cream), 0, 0, .03, g);
+  const tex = loader.load(w0.img); tex.colorSpace = THREE.SRGBColorSpace;
+  add(new THREE.PlaneGeometry(w, h), mat(0xffffff, { map: tex, roughness: .6 }), 0, 0, .065, g);
+  g.userData = { title: w0.t, year: w0.y, rest: g.position.z };
+  frames.push(g);
+});
+
+// bookshelf with books, and a pothos trailing off it
+const shelf = new THREE.Group(); shelf.position.set(2.05, 0, -2.75); scene.add(shelf);
+box(1.3, 2.3, .04, C.wood, 0, 0, -.19, shelf); // back
+box(.05, 2.3, .42, C.wood, -.625, 0, 0, shelf); box(.05, 2.3, .42, C.wood, .625, 0, 0, shelf); // sides
+box(1.3, .05, .42, C.wood, 0, 2.25, 0, shelf); // top
+const bookCols = [0xc4b1ee, 0x9cb89a, 0xf0d5b0, 0xd98c7a, 0x8b7bc4, 0xeee5d8];
+[.15, .85, 1.55].forEach((y) => {
+  box(1.18, .04, .38, 0xd9b48e, 0, y, .03, shelf);
+  for (let x = -.52; x < .5;) { const w = .07 + rnd() * .07, h = .38 + rnd() * .2; box(w, h, .28, bookCols[Math.floor(rnd() * 6)], x + w / 2, y + .04, .04, shelf); x += w + .01; if (rnd() < .12) x += .15; }
+});
+function leaf(size, color, parent, x, y, z, rx, ry, rz) {
+  const m = add(new THREE.SphereGeometry(size, 10, 6), mat(color), x, y, z, parent);
+  m.scale.set(1, .22, .62); m.rotation.set(rx, ry, rz); return m;
+}
+function pot(x, z, r, h, parent = scene) { add(new THREE.CylinderGeometry(r, r * .8, h, 20), mat(C.pot), x, h / 2, z, parent); }
+const pothos = new THREE.Group(); pothos.position.set(-.4, 2.3, .1); shelf.add(pothos);
+pot(0, 0, .16, .2, pothos);
+for (let v = 0; v < 3; v++) for (let i = 0; i < 12; i++) {
+  const t = i / 12, side = v - 1;
+  leaf(.08, C.leaf[(i + v) % 4], pothos, side * .14 + Math.sin(i * .9 + v) * .05 - (v === 0 ? .1 * i * .1 : 0), .2 - t * (1.4 + v * .4), .22 + side * .04, rnd() * .6, rnd() * 6, .4 + rnd() * .6);
+}
+
+// armchair under the window, a floor lamp beside it
+const chair = new THREE.Group(); chair.position.set(-2.0, 0, .3); chair.rotation.y = Math.PI / 2 - .35; scene.add(chair);
+box(1.1, .45, .95, C.sage, 0, 0, 0, chair); box(1.1, .75, .25, C.sage, 0, .45, -.36, chair);
+box(.2, .35, .95, 0x8fae8d, -.55, .45, 0, chair); box(.2, .35, .95, 0x8fae8d, .55, .45, 0, chair);
+box(.5, .12, .4, 0xf0d5b0, .15, .45, .05, chair); // a cushion
+const lamp = new THREE.Group(); lamp.position.set(-2.2, 0, -1.6); scene.add(lamp);
+add(new THREE.CylinderGeometry(.22, .25, .05, 20), mat(C.ink), 0, .025, 0, lamp);
+add(new THREE.CylinderGeometry(.025, .025, 1.9, 8), mat(C.ink), 0, .95, 0, lamp);
+const shadeMat = mat(0xfff0d8, { emissive: C.lampLight, emissiveIntensity: 1.1, side: THREE.DoubleSide });
+const shade = add(new THREE.CylinderGeometry(.22, .36, .38, 24, 1, true), shadeMat, 0, 1.95, 0, lamp); shade.castShadow = false;
+const bulb = new THREE.PointLight(C.lampLight, 9, 9, 1.6); bulb.position.set(0, 1.85, 0); bulb.castShadow = true; bulb.shadow.mapSize.set(1024, 1024); bulb.shadow.radius = 6; lamp.add(bulb);
+
+// big plant in the corner
+const fig = new THREE.Group(); fig.position.set(-2.4, 0, -2.4); scene.add(fig);
+pot(0, 0, .3, .5, fig);
+for (let i = 0; i < 34; i++) {
+  const a = rnd() * Math.PI * 2, r = .1 + rnd() * .45, y = .7 + rnd() * 1.7;
+  leaf(.16 + rnd() * .08, C.leaf[i % 4], fig, Math.cos(a) * r, y, Math.sin(a) * r, rnd() - .5, a, rnd() - .5);
+}
+add(new THREE.CylinderGeometry(.03, .04, 1.9, 6), mat(C.wood), 0, 1.3, 0, fig);
+
+// easel with a landscape in progress (you paint landscapes)
+const easel = new THREE.Group(); easel.position.set(1.4, 0, .9); scene.add(easel);
+easel.rotation.y = Math.atan2(HOME.x - easel.position.x, HOME.z - easel.position.z) - .25; // turned to the viewer, a little toward the room
+[[-.32, .15], [.32, -.15]].forEach(([x, rz]) => { const l = add(new THREE.BoxGeometry(.05, 2.1, .05), mat(C.wood), x, 1.05, 0, easel); l.rotation.z = rz; });
+const back = add(new THREE.BoxGeometry(.05, 2, .05), mat(C.wood), 0, 1, -.38, easel); back.rotation.x = -.35;
+box(.9, .04, .12, C.wood, 0, .85, .04, easel);
+add(new THREE.BoxGeometry(.85, .65, .04), mat(0xffffff, { map: landscapeTexture(300, 230) }), 0, 1.22, .06, easel);
+
+// small plants
+const small = new THREE.Group(); small.position.set(2.2, 0, .1); scene.add(small);
+pot(0, 0, .2, .3, small);
+for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; leaf(.13, C.leaf[i % 4], small, Math.cos(a) * .12, .45 + rnd() * .3, Math.sin(a) * .12, .7 + rnd() * .3, -a, 0); }
+
+// light: cool lavender ambient, dusk light through the window, warm lamp
+scene.add(new THREE.HemisphereLight(0xf2eaff, 0xb59a84, 1.1));
+const dusk = new THREE.DirectionalLight(0xffb3a0, 1.1); dusk.position.set(-8, 5, 2); scene.add(dusk);
+
+// ---- painterly post: Kuwahara filter + paper grain ----
+const Kuwahara = {
+  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2() } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform vec2 resolution; varying vec2 vUv;
+    const int R = ${PAINT_RADIUS};
+    void quadrant(int x0, int y0, out vec3 mean, out float variance) {
+      vec3 m = vec3(0.0), s = vec3(0.0); vec2 px = 1.0 / resolution;
+      for (int j = 0; j <= R; j++) for (int i = 0; i <= R; i++) {
+        vec3 c = texture2D(tDiffuse, vUv + vec2(float(x0 + i), float(y0 + j)) * px).rgb; m += c; s += c * c;
+      }
+      float n = float((R + 1) * (R + 1)); m /= n; s = abs(s / n - m * m);
+      mean = m; variance = s.r + s.g + s.b;
+    }
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec3 m0, m1, m2, m3; float v0, v1, v2, v3;
+      quadrant(-R, -R, m0, v0); quadrant(0, -R, m1, v1); quadrant(-R, 0, m2, v2); quadrant(0, 0, m3, v3);
+      vec3 col = m0; float best = v0;
+      if (v1 < best) { best = v1; col = m1; } if (v2 < best) { best = v2; col = m2; } if (v3 < best) { col = m3; }
+      col += (hash(floor(vUv * resolution / 2.0)) - 0.5) * 0.035; // paper tooth
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const paint = new ShaderPass(Kuwahara); composer.addPass(paint);
+composer.addPass(new OutputPass());
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h); composer.setSize(w, h);
+  paint.uniforms.resolution.value.set(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---- interaction: hover the frames, click the lamp, look around a little ----
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = document.getElementById('tip');
+let pointer = { x: 0, y: 0 }, hovered = null, lampOn = true;
+stage.addEventListener('pointermove', (e) => {
+  const r = stage.getBoundingClientRect();
+  ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  pointer = { x: ndc.x, y: ndc.y };
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects([...frames, lamp], true)[0];
+  let g = hit?.object; while (g && !frames.includes(g) && g !== lamp) g = g.parent;
+  hovered = g && frames.includes(g) ? g : null;
+  stage.style.cursor = g ? 'pointer' : 'default';
+  if (hovered) { tip.innerHTML = `${hovered.userData.title}<small>${hovered.userData.year}</small>`; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; }
+  tip.classList.toggle('show', !!hovered);
+});
+stage.addEventListener('pointerleave', () => { hovered = null; pointer = { x: 0, y: 0 }; tip.classList.remove('show'); });
+stage.addEventListener('click', () => {
+  ray.setFromCamera(ndc, camera);
+  if (ray.intersectObject(lamp, true).length) { lampOn = !lampOn; }
+});
+
+renderer.setAnimationLoop((t) => {
+  frames.forEach((f) => { f.position.z += ((f === hovered ? f.userData.rest + .12 : f.userData.rest) - f.position.z) * .15; });
+  bulb.intensity += ((lampOn ? 9 : 0) - bulb.intensity) * .12;
+  shadeMat.emissiveIntensity += ((lampOn ? 1.1 : .05) - shadeMat.emissiveIntensity) * .12;
+  const sway = Math.sin(t / 5000) * .25;
+  camera.position.set(HOME.x + pointer.x * .8 + sway, HOME.y + pointer.y * .4, HOME.z - pointer.x * .6);
+  camera.lookAt(LOOK);
+  composer.render();
+});
+</script>
+</body>
+</html>

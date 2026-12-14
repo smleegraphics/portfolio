@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sam Lee — Concept Range</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&family=Caveat:wght@600&family=Press+Start+2P&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, sans-serif; background: #ecebf1; color: #1e1b2e; padding: 40px 32px 80px; }
+  header { max-width: 1280px; margin: 0 auto 28px; }
+  header h1 { font: 800 28px 'Plus Jakarta Sans'; }
+  header p { color: #6b6680; margin-top: 6px; }
+  .grid { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 22px; }
+  .card .label { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+  .card .label b { font: 700 15px 'Plus Jakarta Sans'; }
+  .card .label span { font: 11px 'JetBrains Mono'; color: #8a84a3; }
+  .card .note { font-size: 13px; color: #5e5a70; margin-top: 4px; line-height: 1.45; }
+  .screen { aspect-ratio: 16/10; border-radius: 10px; overflow: hidden; position: relative; box-shadow: 0 1px 2px #0001, 0 10px 30px -12px #0003; }
+  .screen img { display: block; object-fit: cover; }
+  .nav { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; font-size: 9px; }
+  .nav i { font-style: normal; margin-left: 10px; }
+
+  /* 1 swiss */
+  .s1 { background: #fff; }
+  .s1 .nav { font: 500 9px Inter; color: #999; }
+  .s1 h2 { position: absolute; left: 16px; top: 44px; font: 500 11px Inter; max-width: 140px; line-height: 1.4; }
+  .s1 h2 em { color: #ff4d00; font-style: normal; }
+  .s1 .g { position: absolute; left: 170px; right: 16px; top: 44px; bottom: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-content: start; }
+  .s1 .g img { width: 100%; aspect-ratio: 3/4; }
+  .s1 .g small { font: 7px Inter; color: #999; display: block; margin-top: 2px; }
+
+  /* 2 brutalist */
+  .s2 { background: #f4f1e8; font-family: 'Times New Roman', serif; }
+  .s2 .bar { border-bottom: 2px solid #000; padding: 8px 12px; font: 600 10px 'JetBrains Mono'; display: flex; justify-content: space-between; }
+  .s2 h2 { font: 700 38px/0.95 'Times New Roman', serif; padding: 10px 12px; }
+  .s2 mark { background: #d7ff3a; }
+  .s2 .t { position: absolute; left: 0; right: 0; bottom: 0; border-top: 2px solid #000; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .s2 .t div { border-right: 2px solid #000; padding: 6px 10px; font: 9px 'JetBrains Mono'; }
+  .s2 .t div:last-child { border: 0; }
+  .s2 .t b { display: block; font-size: 11px; }
+
+  /* 3 retro desktop */
+  .s3 { background: #b9a7f5 radial-gradient(#fff3 1px, transparent 1px) 0 0/10px 10px; font-family: 'JetBrains Mono'; }
+  .s3 .icons { position: absolute; left: 14px; top: 14px; display: grid; gap: 12px; font-size: 8px; text-align: center; color: #fff; text-shadow: 0 1px 0 #0006; }
+  .s3 .icons div::before { content: ''; display: block; width: 26px; height: 22px; margin: 0 auto 3px; background: #fde68a; border: 1.5px solid #000; border-radius: 2px; }
+  .s3 .win { position: absolute; background: #fff; border: 2px solid #1e1b2e; box-shadow: 4px 4px 0 #1e1b2e; }
+  .s3 .win .tb { background: #1e1b2e; color: #fff; font-size: 8px; padding: 3px 6px; display: flex; justify-content: space-between; }
+  .s3 .w1 { left: 80px; top: 22px; width: 190px; }
+  .s3 .w1 p { font: 600 16px 'Plus Jakarta Sans'; padding: 8px; }
+  .s3 .w1 small { display: block; font: 9px Inter; color: #555; padding: 0 8px 8px; }
+  .s3 .w2 { right: 22px; top: 70px; width: 170px; }
+  .s3 .w2 img { width: 100%; height: 100px; }
+  .s3 .task { position: absolute; bottom: 0; left: 0; right: 0; height: 18px; background: #1e1b2e; color: #c4b5fd; font-size: 8px; padding: 4px 8px; }
+
+  /* 4 editorial magazine */
+  .s4 { background: #f6f1ea; color: #23201c; }
+  .s4 .mast { text-align: center; border-bottom: 1px solid #23201c; margin: 0 16px; padding: 10px 0 6px; font: 400 26px 'Instrument Serif'; letter-spacing: .02em; }
+  .s4 .mast small { display: flex; justify-content: space-between; font: 8px Inter; letter-spacing: .1em; text-transform: uppercase; }
+  .s4 .body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; padding: 10px 16px; }
+  .s4 .body img { width: 100%; height: 140px; }
+  .s4 .body h3 { font: 400 22px/1.05 'Instrument Serif'; }
+  .s4 .body h3 i { color: #8b5cf6; }
+  .s4 .body p { font: 9px/1.5 Fraunces; margin-top: 6px; columns: 2; column-gap: 8px; }
+  .s4 .kicker { font: 600 7px Inter; letter-spacing: .12em; text-transform: uppercase; color: #8b5cf6; margin-bottom: 4px; }
+
+  /* 5 cinematic dark */
+  .s5 { background: #000; color: #fff; }
+  .s5 img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; }
+  .s5::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 30%, #000e); }
+  .s5 .nav, .s5 .c { z-index: 2; }
+  .s5 .nav { font: 500 9px Inter; color: #ddd; }
+  .s5 .c { position: absolute; left: 16px; bottom: 16px; right: 16px; }
+  .s5 h2 { font: 700 30px/1 'Space Grotesk'; letter-spacing: -.02em; }
+  .s5 .meta { display: flex; justify-content: space-between; font: 9px 'JetBrains Mono'; color: #aaa; margin-top: 8px; }
+  .s5 .dots { display: flex; gap: 4px; } .s5 .dots i { width: 16px; height: 2px; background: #555; } .s5 .dots i:first-child { background: #fff; }
+
+  /* 6 aurora glass */
+  .s6 { background: #0e0b1a; color: #fff; overflow: hidden; }
+  .s6 .blob { position: absolute; border-radius: 50%; filter: blur(30px); }
+  .s6 .c { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .s6 h2 { font: 800 28px 'Plus Jakarta Sans'; letter-spacing: -.02em; }
+  .s6 p { font-size: 10px; color: #c9c2e6; margin-top: 6px; }
+  .s6 .glass { margin-top: 14px; display: flex; gap: 8px; }
+  .s6 .glass div { width: 74px; height: 54px; border-radius: 10px; background: #ffffff14; border: 1px solid #ffffff2a; backdrop-filter: blur(6px); overflow: hidden; }
+  .s6 .glass img { width: 100%; height: 100%; opacity: .85; }
+
+  /* 7 sketchbook */
+  .s7 { background: #fdfbf5 repeating-linear-gradient(#fdfbf5 0 15px, #e8eef7 15px 16px); font-family: Caveat; color: #2a2a4a; }
+  .s7 .margin { position: absolute; left: 34px; top: 0; bottom: 0; width: 1px; background: #f5b5b5; }
+  .s7 h2 { position: absolute; left: 48px; top: 26px; font-size: 34px; }
+  .s7 h2 u { text-decoration-color: #8b5cf6; text-decoration-thickness: 3px; }
+  .s7 .p1 { position: absolute; left: 50px; top: 82px; width: 120px; height: 90px; transform: rotate(-3deg); border: 4px solid #fff; box-shadow: 0 3px 8px #0002; }
+  .s7 .p2 { position: absolute; left: 196px; top: 96px; width: 100px; height: 100px; transform: rotate(2deg); border: 4px solid #fff; box-shadow: 0 3px 8px #0002; }
+  .s7 .ann { position: absolute; font-size: 15px; color: #7c3aed; }
+  .s7 svg { position: absolute; }
+
+  /* 8 isometric room */
+  .s8 { background: #fde7d6; }
+  .s8 .room { position: absolute; left: 50%; top: 52%; width: 150px; height: 150px; transform: translate(-50%, -50%) rotateX(60deg) rotateZ(45deg); transform-style: preserve-3d; background: #f3d9b8; }
+  .s8 .wl { position: absolute; left: 0; top: 0; width: 150px; height: 90px; background: #c4b5fd; transform-origin: top; transform: rotateX(-90deg); }
+  .s8 .wr { position: absolute; left: 0; top: 0; width: 90px; height: 150px; background: #ddd6fe; transform-origin: left; transform: rotateY(90deg); }
+  .s8 .obj { position: absolute; border-radius: 3px; cursor: pointer; }
+  .s8 .tip { position: absolute; font: 600 9px Inter; background: #fff; padding: 3px 7px; border-radius: 999px; box-shadow: 0 2px 6px #0002; }
+  .s8 h2 { position: absolute; left: 16px; top: 34px; font: 800 18px 'Plus Jakarta Sans'; }
+  .s8 small { position: absolute; left: 16px; top: 58px; font-size: 9px; color: #7a5a4a; }
+
+  /* 9 terminal */
+  .s9 { background: #12111a; color: #c4b5fd; font: 10.5px/1.6 'JetBrains Mono'; padding: 16px; }
+  .s9 .g { color: #86efac; } .s9 .d { color: #6b6680; } .s9 .w { color: #fff; }
+  .s9 .cur { display: inline-block; width: 7px; height: 12px; background: #c4b5fd; vertical-align: middle; animation: bl 1s steps(1) infinite; }
+  @keyframes bl { 50% { opacity: 0; } }
+
+  /* 10 game inventory */
+  .s10 { background: #2b2540; color: #fff; font-family: 'Press Start 2P'; }
+  .s10 h2 { position: absolute; left: 14px; top: 16px; font-size: 11px; color: #fde68a; }
+  .s10 .sub { position: absolute; left: 14px; top: 34px; font-size: 6px; color: #b9b2d6; }
+  .s10 .inv { position: absolute; left: 14px; top: 56px; display: grid; grid-template-columns: repeat(5, 38px); gap: 4px; }
+  .s10 .inv div { width: 38px; height: 38px; background: #3d3558; border: 2px solid #5b5180; overflow: hidden; }
+  .s10 .inv div.sel { border-color: #fde68a; }
+  .s10 .inv img { width: 100%; height: 100%; image-rendering: pixelated; }
+  .s10 .det { position: absolute; right: 14px; top: 56px; width: 120px; background: #1c1830; border: 2px solid #5b5180; padding: 8px; font-size: 6px; line-height: 1.8; }
+  .s10 .det b { color: #fde68a; font-size: 7px; display: block; margin-bottom: 4px; }
+  .s10 .hp { position: absolute; left: 14px; bottom: 14px; font-size: 6px; color: #b9b2d6; }
+  .s10 .hp span { color: #f472b6; }
+
+  /* 11 bento */
+  .s11 { background: #f5f4f8; padding: 12px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 6px; }
+  .s11 > div { background: #fff; border-radius: 10px; padding: 8px; font-size: 9px; overflow: hidden; position: relative; }
+  .s11 .a { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; justify-content: flex-end; }
+  .s11 .a h2 { font: 800 22px/1 'Plus Jakarta Sans'; }
+  .s11 .a p { color: #6b6680; margin-top: 4px; }
+  .s11 .im { padding: 0; } .s11 .im img { width: 100%; height: 100%; }
+  .s11 .im.tall { grid-row: span 2; }
+  .s11 .st { background: #8b5cf6; color: #fff; }
+  .s11 .st b { font: 800 20px 'Plus Jakarta Sans'; display: block; }
+  .s11 .now { background: #1e1b2e; color: #c4b5fd; font-family: 'JetBrains Mono'; font-size: 8px; }
+
+  /* 12 generative */
+  .s12 { background: #faf8f3; }
+  .s12 canvas { position: absolute; right: 0; bottom: 0; width: 60%; height: 100%; }
+  .s12 .c { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); max-width: 190px; }
+  .s12 h2 { font: 400 26px/1.05 Fraunces; }
+  .s12 h2 i { color: #7c3aed; }
+  .s12 p { font-size: 9px; color: #6b6680; margin-top: 8px; line-height: 1.5; }
+  .s12 .btn { display: inline-block; margin-top: 10px; font: 9px 'JetBrains Mono'; border: 1px solid #1e1b2e; padding: 4px 8px; border-radius: 999px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Twelve directions, from quiet to loud</h1>
+  <p>These are rough moods, not finished designs. Tell me which ones you like, which you hate, and which single detail caught your eye.</p>
+</header>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="screen s1">
+      <div class="nav"><span>Sam Lee</span><span><i>Work</i><i>Info</i></span></div>
+      <h2>Technical artist making <em>procedural tools</em> and real-time worlds. San Francisco.</h2>
+      <div class="g" id="g1"></div>
+    </div>
+    <div class="label"><b>1 · Swiss minimal</b><span>quiet · serious</span></div>
+    <div class="note">Tiny type, lots of white, the images do the talking. One hot accent color.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s2">
+      <div class="bar"><span>SAM_LEE/</span><span>WORK INFO CV</span></div>
+      <h2>Tools, <mark>trees</mark>, tiny worlds &amp; the pipes between.</h2>
+      <div class="t"><div><b>Wee Wonderer</b>2026 / splats</div><div><b>Vistas @ Meta</b>2025 / VR</div><div><b>Mushrooms</b>2022 / Houdini</div></div>
+    </div>
+    <div class="label"><b>2 · Brutalist / raw</b><span>bold · text-first</span></div>
+    <div class="note">Hard borders, system fonts, highlighter. Confident and very un-template-like.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s3">
+      <div class="icons"><div>work</div><div>sketch</div><div>about</div></div>
+      <div class="win w1"><div class="tb"><span>hello.txt</span><span>✕</span></div><p>Hi, I'm Sam ✿</p><small>technical artist · double-click a folder</small></div>
+      <div class="win w2"><div class="tb"><span>honey_lemon.png</span><span>✕</span></div><img id="i3" /></div>
+      <div class="task">★ start &nbsp;&nbsp; hello.txt &nbsp; honey_lemon.png</div>
+    </div>
+    <div class="label"><b>3 · Retro desktop</b><span>playful · interactive</span></div>
+    <div class="note">The site is a little OS. Projects open as draggable windows.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s4">
+      <div class="mast"><small><span>Issue 07</span><span>Fall 2026</span></small>The Sam Lee Review</div>
+      <div class="body">
+        <img id="i4" />
+        <div><div class="kicker">Cover story</div><h3>A tiny figurine <i>explores</i> a scanned room</h3><p>How Wee Wonderer turns a Gaussian splat into a playground, with collision built from the scan itself. Plus: procedural mushrooms, and a dwarf.</p></div>
+      </div>
+    </div>
+    <div class="label"><b>4 · Editorial magazine</b><span>elegant · writerly</span></div>
+    <div class="note">Each project is an "issue" or a feature. Serif heads, made for long write-ups.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s5">
+      <img id="i5" />
+      <div class="nav"><span>SAM LEE</span><span><i>Work</i><i>About</i></span></div>
+      <div class="c"><h2>Honey Lemon Room</h2><div class="meta"><span>Unreal · 2022 · Environment</span><div class="dots"><i></i><i></i><i></i><i></i></div></div></div>
+    </div>
+    <div class="label"><b>5 · Cinematic reel</b><span>dark · image-led</span></div>
+    <div class="note">Full-bleed renders and video that cycle like a demo reel. Like a studio's site.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s6">
+      <div class="blob" style="width:160px;height:160px;background:#8b5cf6;left:-30px;top:-40px"></div>
+      <div class="blob" style="width:140px;height:140px;background:#ec4899;right:-20px;bottom:-30px;opacity:.7"></div>
+      <div class="blob" style="width:100px;height:100px;background:#22d3ee;right:120px;top:20px;opacity:.4"></div>
+      <div class="c"><h2>Sam Lee</h2><p>technical artist · real-time · procedural</p><div class="glass"><div><img id="i6a" /></div><div><img id="i6b" /></div><div><img id="i6c" /></div></div></div>
+    </div>
+    <div class="label"><b>6 · Aurora glass</b><span>dreamy · evolves current</span></div>
+    <div class="note">Your lava lamp grown up: dark, glowing gradients, frosted glass panels.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s7">
+      <div class="margin"></div>
+      <h2>hi, I'm <u>Sam</u>!</h2>
+      <img class="p1" id="i7a" /><img class="p2" id="i7b" />
+      <div class="ann" style="left:176px;top:40px">← makes tools for artists</div>
+      <div class="ann" style="left:310px;top:120px;transform:rotate(-6deg)">grown in<br/>Houdini!</div>
+      <svg style="left:290px;top:140px" width="30" height="30"><path d="M28 2 Q 10 6 4 26" stroke="#7c3aed" stroke-width="2" fill="none"/></svg>
+    </div>
+    <div class="label"><b>7 · Sketchbook</b><span>hand-made · warm</span></div>
+    <div class="note">Lined paper, ink notes and arrows. Leans on your painting and sketches.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s8">
+      <h2>Sam's room</h2><small>click things to see what I made</small>
+      <div class="room"><div class="wl"></div><div class="wr"></div>
+        <div class="obj" style="left:20px;top:30px;width:40px;height:26px;background:#8b5cf6"></div>
+        <div class="obj" style="left:90px;top:90px;width:30px;height:30px;background:#f472b6;border-radius:50%"></div>
+        <div class="obj" style="left:24px;top:100px;width:24px;height:36px;background:#fde68a"></div>
+      </div>
+      <div class="tip" style="left:58%;top:40%">🍄 mushroom tool</div>
+      <div class="tip" style="left:22%;top:72%">📚 reading nook</div>
+    </div>
+    <div class="label"><b>8 · Explorable room</b><span>3D · whimsical</span></div>
+    <div class="note">The home page is a small 3D room (or a splat of your real desk). Objects in it link to projects.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s9">
+      <div><span class="g">sam@sf</span> <span class="d">~</span> $ whoami</div>
+      <div class="w">Sam Lee: technical artist, procedural + real-time</div>
+      <div><span class="g">sam@sf</span> <span class="d">~</span> $ ls projects/</div>
+      <div>wee_wonderer/ &nbsp; switchable_vistas/ &nbsp; mushroom_tool/</div>
+      <div>mini_minecraft/ &nbsp; honey_lemon_room/ &nbsp; <span class="d">+7 more</span></div>
+      <div><span class="g">sam@sf</span> <span class="d">~</span> $ open wee_wonderer<span class="cur"></span></div>
+    </div>
+    <div class="label"><b>9 · Terminal</b><span>nerdy · minimal</span></div>
+    <div class="note">Type or click commands. Fun but niche, and probably better as an easter egg.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s10">
+      <h2>SAM LEE</h2><div class="sub">LV 26 TECHNICAL ARTIST</div>
+      <div class="inv" id="inv"></div>
+      <div class="det"><b>WEE WONDERER</b>TYPE: TOY<br/>RARITY: NEW!<br/>+5 COZINESS<br/>+3 SPLATS<br/><br/>▶ INSPECT</div>
+      <div class="hp">HP <span>♥♥♥♥♥</span> &nbsp; SKILLS: HOUDINI · UNREAL · C++</div>
+    </div>
+    <div class="label"><b>10 · Game inventory</b><span>playful · loud</span></div>
+    <div class="note">Projects are items, skills are stats. Fits game-industry recruiters.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s11">
+      <div class="a"><h2>Sam Lee</h2><p>Technical artist · SF<br/>tools, worlds, pipelines</p></div>
+      <div class="im tall"><img id="i11a" /></div>
+      <div class="st"><b>prev.</b>Meta · Applied Intuition</div>
+      <div class="now">▶ now: splatting my apartment</div>
+      <div class="im"><img id="i11b" /></div>
+      <div class="im"><img id="i11c" /></div>
+      <div>🏐 🎨 🎲<br/>volleyball, painting, board games</div>
+    </div>
+    <div class="label"><b>11 · Bento grid</b><span>modern · modular</span></div>
+    <div class="note">Mixed-size tiles: work, status, hobbies, "now" all on one screen.</div>
+  </div>
+
+  <div class="card">
+    <div class="screen s12">
+      <canvas id="tree" width="600" height="400"></canvas>
+      <div class="c"><h2>Things that <i>grow</i> from rules.</h2><p>Sam Lee is a technical artist who makes procedural tools and real-time worlds.</p><span class="btn" id="regrow">↻ grow another</span></div>
+    </div>
+    <div class="label"><b>12 · Living generative hero</b><span>clean · procedural</span></div>
+    <div class="note">The hero runs a live L-system (your apple tree) that's different each visit. Calm page, smart centerpiece.</div>
+  </div>
+
+</div>
+
+<script>
+const P = 'public/images/';
+const img = {
+  ww: P+'projects/wee-wonderer/wee-wonderer-thumbnail.jpg',
+  hl: P+'projects/honey-lemon-room/lighted_room.png',
+  mu: P+'projects/procedural-mushroom-tool/mushroom_still.png',
+  fl: P+'projects/procedural-flower-tool/Active_Render.0001.1.png',
+  tr: P+'projects/l-system-apple-tree/tree_thumbnail.png',
+  mc: P+'projects/mini-minecraft/minecraft-thumbnail.png',
+  dw: P+'art/3D%20art/dwarf/dwarf_hd_render_edited.jpg',
+  fw: P+'art/3D%20art/female-warrior/face_shot_dual_lighting_edited.jpg',
+  se: P+'art/3D%20art/space-elf/front_profile_edited_edited.jpg',
+  rn: P+'art/3D%20art/cozy-reading-nook/frank_in_nook_right_chair.avif',
+};
+const set = (id, k) => document.getElementById(id).src = img[k];
+document.getElementById('g1').innerHTML = [['ww','Wee Wonderer'],['mu','Mushrooms'],['hl','Honey Lemon'],['dw','Dwarf'],['fl','Flowers'],['mc','Minecraft'],['fw','Alala'],['tr','Apple Tree']]
+  .map(([k,t]) => `<div><img src="${img[k]}"/><small>${t}</small></div>`).join('');
+set('i3','hl'); set('i4','ww'); set('i5','hl');
+set('i6a','mu'); set('i6b','ww'); set('i6c','fl');
+set('i7a','mu'); set('i7b','fl');
+set('i11a','fw'); set('i11b','ww'); set('i11c','mu');
+document.getElementById('inv').innerHTML = ['ww','hl','mu','fl','tr','mc','dw','fw','se','rn'].map((k,i) => `<div class="${i?'':'sel'}"><img src="${img[k]}"/></div>`).join('');
+
+/* L-system tree */
+const cv = document.getElementById('tree'), cx = cv.getContext('2d');
+function grow() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  let n = 0;
+  (function br(x, y, a, len, d) {
+    if (d === 0 || len < 4) {
+      cx.fillStyle = Math.random() < .25 ? '#ef4444' : (Math.random() < .5 ? '#c4b5fd' : '#a78bfa');
+      cx.beginPath(); cx.arc(x, y, 3 + Math.random() * 4, 0, 7); cx.fill(); return;
+    }
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    cx.strokeStyle = '#4a3b5c'; cx.lineWidth = d * 1.1; cx.lineCap = 'round';
+    setTimeout(() => {
+      cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x2, y2); cx.stroke();
+      const k = 2 + (Math.random() < .3);
+      for (let i = 0; i < k; i++) br(x2, y2, a + (Math.random() - .5) * 1.2, len * (.66 + Math.random() * .12), d - 1);
+    }, (n++ % 60) * 6);
+  })(cv.width * .55, cv.height, -Math.PI / 2, 95, 8);
+}
+grow();
+document.getElementById('regrow').onclick = grow;
+</script>
+</body>
+</html>

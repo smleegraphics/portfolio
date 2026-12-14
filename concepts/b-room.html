@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Concept B · Your real room</title>
+<link rel="stylesheet" href="shared.css" />
+<script type="importmap">{ "imports": {
+  "three": "./vendor/three/build/three.webgpu.js",
+  "three/webgpu": "./vendor/three/build/three.webgpu.js",
+  "three/tsl": "./vendor/three/build/three.tsl.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }</script>
+<style>
+  .stage { background: radial-gradient(120% 90% at 50% 40%, #3a2e44 0%, #241c2c 70%); cursor: grab; box-shadow: 0 30px 70px -30px #2b2338aa; }
+  .stage:active { cursor: grabbing; }
+  .stage canvas { -webkit-mask-image: radial-gradient(85% 85% at 50% 50%, #000 60%, transparent 100%); mask-image: radial-gradient(85% 85% at 50% 50%, #000 60%, transparent 100%); }
+  .stage .glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 45% at 70% 25%, #ffcf8a22, transparent 70%); }
+  .stage .tag { position: absolute; left: 16px; bottom: 14px; font: 12px 'JetBrains Mono', monospace; color: #e9dff5cc; }
+  .stage .tag b { color: #fff; font-weight: 500; }
+  .loading { color: #cbbfe0; }
+</style>
+</head>
+<body>
+  <nav class="top"><span class="mark">Sam Lee<span>.</span></span><div class="links"><a href="#">Work</a><a href="#">Sketchbook</a><a href="#">About</a><a href="#">Résumé</a></div></nav>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Come on in. I make <em>cozy worlds</em> and the tools that build them.</h1>
+        <p class="lede">Technical artist in San Francisco. Procedural tools, real-time environments, and the pipelines that ship them, for games, VR and simulation.</p>
+        <div class="creds"><span><img src="../public/images/logos/meta-logo.png" alt="" />Meta Reality Labs</span><span><img src="../public/images/logos/applied_intuition_inc_logo.jpeg" alt="" />Applied Intuition</span></div>
+        <div class="cta"><a class="primary" href="#">See my work</a><a class="secondary" href="#">About me</a></div>
+      </div>
+      <div>
+        <div class="stage" id="stage">
+          <div class="loading" id="loading">fetching my room…</div>
+          <div class="glow"></div>
+          <div class="tag" id="tag"></div>
+        </div>
+        <div class="caption">a Gaussian-splat scan of my place, rendered live in your browser · drag to look around</div>
+      </div>
+    </section>
+    <div class="section-head"><h2>Selected work</h2><a href="#">All projects →</a></div>
+    <div class="work" id="work"></div>
+  </div>
+
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { Fn, vec4, sRGBTransferEOTF } from 'three/tsl';
+import { GaussianSplat } from 'three/addons/objects/GaussianSplat.js';
+import { createGaussianSplatGeometry } from 'three/addons/utils/GaussianSplatUtils.js';
+import { parseScanArrays, cleanMasks, orientScan } from './vendor/wee-scan.js'; // Wee Wonderer's own code, bundled
+import { renderWork } from './shared.js';
+
+renderWork(document.getElementById('work'));
+
+// ---- view tuning (the room is normalised to ROOM_RADIUS, floor at y = 0, as in Wee Wonderer) ----
+const ROOM_RADIUS = 7;
+const VIEW = { yaw: -Math.PI / 2, pitch: .12, dist: 14, lookY: 2.4, fov: 38 }; // yaw: facing the sideboard's front
+const SWAY = .22;             // radians the view drifts either side on its own
+const DRAG_YAW = .55, DRAG_PITCH = .12; // how far a drag may turn it
+
+const stage = document.getElementById('stage');
+const loading = document.getElementById('loading');
+const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+await renderer.init();
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(VIEW.fov, 1, .01, 200);
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// ---- load and level the scan (Wee Wonderer's own orientScan) ----
+const res = await fetch('assets/room.spz');
+const total = +res.headers.get('content-length') || 0;
+const reader = res.body.getReader(); const parts = []; let got = 0;
+for (;;) {
+  const { done, value } = await reader.read(); if (done) break;
+  parts.push(value); got += value.length;
+  if (total) loading.textContent = `fetching my room… ${Math.round(got / total * 100)}%`;
+}
+const bytes = new Uint8Array(got); { let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; } }
+loading.textContent = 'unpacking…';
+const scan = await parseScanArrays(bytes.buffer);
+const count = scan.centers.length / 3;
+// level from the splats the floater filter keeps, as Wee Wonderer does (room.ts): floaters
+// otherwise outvote the floor
+const keep = cleanMasks(scan).collision;
+const solid = new Float32Array(keep.reduce((n, m) => n + m, 0) * 3);
+for (let i = 0, k = 0; i < count; i++) if (keep[i]) solid.set(scan.centers.subarray(i * 3, i * 3 + 3), 3 * k++);
+const o = orientScan(new THREE.BufferAttribute(solid, 3));
+
+const splat = new GaussianSplat(createGaussianSplatGeometry(scan.centers, scan.covariances, scan.colors, scan.sphericalHarmonics));
+// SPZ colours are sRGB; the renderer blends in linear light (Wee Wonderer's colourFromSRGB)
+const base = splat.material.colorNode;
+splat.material.colorNode = Fn(() => { const c = vec4(base).toVar(); c.rgb.assign(sRGBTransferEOTF(c.rgb)); return c; })();
+splat.position.copy(o.center).negate();
+const room = new THREE.Group(); room.add(splat);
+const k = ROOM_RADIUS / o.radius;
+room.quaternion.copy(o.quaternion); room.scale.setScalar(k); room.position.y = k * o.floorOffsetY;
+scene.add(room);
+loading.remove();
+document.getElementById('tag').innerHTML = `<b>${(count / 1e6).toFixed(2)}M</b> splats`;
+
+// ---- a slow drift, plus drag to look ----
+let drag = null, user = { yaw: 0, pitch: 0 }, back = 0;
+stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: user.yaw, pitch: user.pitch }; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  user.yaw = THREE.MathUtils.clamp(drag.yaw - (e.clientX - drag.x) * .006, -DRAG_YAW, DRAG_YAW);
+  user.pitch = THREE.MathUtils.clamp(drag.pitch + (e.clientY - drag.y) * .004, -DRAG_PITCH, DRAG_PITCH);
+});
+stage.addEventListener('pointerup', () => { drag = null; back = performance.now(); });
+
+const target = new THREE.Vector3(0, VIEW.lookY, 0);
+renderer.setAnimationLoop((t) => {
+  if (!drag && performance.now() - back > 2500) { user.yaw *= .985; user.pitch *= .985; } // ease back to the drift
+  const yaw = VIEW.yaw + Math.sin(t / 6000) * SWAY + user.yaw;
+  const pitch = VIEW.pitch + user.pitch;
+  camera.position.set(Math.sin(yaw) * Math.cos(pitch) * VIEW.dist, VIEW.lookY + Math.sin(pitch) * VIEW.dist, Math.cos(yaw) * Math.cos(pitch) * VIEW.dist);
+  camera.lookAt(target);
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

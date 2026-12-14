@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sam Lee · come on in</title>
+<link rel="stylesheet" href="shared.css" />
+<script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+<style>
+  html, body { height: 100%; overflow: hidden; background: #efe6f4; }
+  #view { position: fixed; inset: 0; }
+  #view canvas { display: block; }
+
+  .namecard { position: fixed; left: 24px; top: 22px; z-index: 5; background: #fffdf9ee; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; box-shadow: 0 10px 30px -18px #2b233866; }
+  .namecard h1 { font: 600 22px Fraunces, serif; }
+  .namecard p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .hint { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 5; font: 12px 'JetBrains Mono', monospace; color: var(--muted); background: #fffdf9cc; padding: 6px 12px; border-radius: 999px; transition: opacity .4s; }
+
+  .menu { position: fixed; right: 24px; top: 22px; z-index: 6; text-align: right; }
+  .menu > button { font: 600 13px Inter; background: #fffdf9ee; border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer; color: var(--ink); }
+  .menu ul { list-style: none; margin-top: 8px; background: #fffdf9; border: 1px solid var(--line); border-radius: 14px; padding: 6px; display: none; box-shadow: 0 14px 30px -16px #2b233866; }
+  .menu.open ul { display: block; }
+  .menu li button { all: unset; display: block; cursor: pointer; padding: 7px 12px; border-radius: 9px; font-size: 14px; text-align: left; width: 180px; }
+  .menu li button:hover { background: var(--lavender-soft); }
+  .menu li small { color: var(--muted); font: 11px 'JetBrains Mono', monospace; margin-left: 6px; }
+
+  .spot { position: fixed; z-index: 4; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; background: none; border: 0; cursor: pointer; padding: 0; font: 600 12px Inter; color: var(--ink); transition: opacity .3s; }
+  .spot i { width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #ffffff66, 0 2px 6px #0003; animation: breathe 2.4s ease-in-out infinite; }
+  .spot span { background: #fffdf9ee; padding: 4px 9px; border-radius: 999px; box-shadow: 0 2px 8px #2b233822; opacity: .85; transition: opacity .2s, transform .2s; }
+  .spot:hover span, .spot.hot span { opacity: 1; transform: scale(1.06); }
+  .spot.hot i { background: var(--lavender); }
+  body.focused .spot { opacity: 0; pointer-events: none; }
+  @keyframes breathe { 50% { box-shadow: 0 0 0 8px #ffffff22, 0 2px 6px #0003; } }
+
+  .panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel-w); z-index: 7; background: var(--paper); border-left: 1px solid var(--line); box-shadow: -20px 0 50px -30px #2b233866; transform: translateX(100%); transition: transform .55s cubic-bezier(.2,.8,.2,1); overflow-y: auto; padding: 28px 28px 60px; }
+  :root { --panel-w: 440px; }
+  body.focused .panel { transform: none; }
+  .panel .back { font: 600 13px Inter; background: none; border: 0; cursor: pointer; color: var(--lavender); padding: 0; }
+  .panel .kicker { font: 11px 'JetBrains Mono', monospace; color: var(--muted); margin-top: 22px; text-transform: uppercase; letter-spacing: .08em; }
+  .panel h2 { font: 600 32px/1.1 Fraunces, serif; margin-top: 4px; }
+  .panel .intro { color: var(--muted); line-height: 1.6; margin-top: 10px; font-size: 15px; }
+  .panel .items { display: grid; gap: 14px; margin-top: 22px; }
+  .item { display: grid; grid-template-columns: 120px 1fr; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; transition: transform .2s, box-shadow .2s; }
+  .item:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px #2b233866; }
+  .item img { width: 120px; height: 90px; object-fit: cover; border-radius: 9px; }
+  .item .meta { font: 11px 'JetBrains Mono', monospace; color: var(--muted); }
+  .item h3 { font: 600 17px Fraunces, serif; margin-top: 2px; }
+  .item p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+  .sketches { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 22px; }
+  .sketches img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+  .about img { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; margin-top: 22px; }
+  .panel .btns { display: flex; gap: 10px; margin-top: 22px; }
+  .panel .btns a { padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  .panel .btns .primary { background: var(--ink); color: #fff; }
+  .panel .btns .secondary { border: 1.5px solid var(--line); }
+</style>
+</head>
+<body>
+  <div id="view"></div>
+  <div class="namecard"><h1>Sam Lee</h1><p>technical artist · San Francisco</p></div>
+  <nav class="menu" id="menu"><button id="menuBtn" aria-expanded="false">Menu</button><ul id="menuList"></ul></nav>
+  <div id="spots"></div>
+  <div class="hint" id="hint">this is my room · click around to see what I make</div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const IMG = '../public/images/';
+const P = (path) => IMG + path.split('/').map(encodeURIComponent).join('/');
+
+// =====================================================================
+// Content: each spot in the room is a category of work
+// =====================================================================
+const ZONES = {
+  work: { label: 'Work experience', kicker: 'the corkboard', intro: 'Studio work: environments, tools and pipelines shipped with teams.', items: [
+    { t: 'Horizon Home Switchable Vistas', y: 2025, k: 'Meta Reality Labs', img: P('work-experiences/meta/end-of-year-recap-hzos-events-tech-art-team-meta-reality-labs-google-docs.png'), d: 'High-fidelity VR environments users switch between as their Quest home space.' },
+    { t: 'Material Editing System', y: 2023, k: 'Applied Intuition', img: P('work-experiences/applied intuition/MetaTechnicalArtistPresentation-ezgif.com-crop.gif'), d: 'A full-stack tool for editing road surfaces and materials in AV simulation.' },
+  ] },
+  realtime: { label: 'Real-time & games', kicker: 'the desk', intro: 'Things that run at 60 frames a second, from a voxel engine to a splat toy.', items: [
+    { t: 'Wee Wonderer', y: 2026, k: 'three.js · Gaussian splats', img: P('projects/wee-wonderer/wee-wonderer-thumbnail.jpg'), d: 'A tiny figurine (that one, on the desk) explores a Gaussian-splat scan of a real room.' },
+    { t: 'Mini Minecraft', y: 2020, k: 'C++ · OpenGL', img: P('projects/mini-minecraft/minecraft-thumbnail.png'), d: 'Procedural terrain, multithreaded chunk loading and a day/night sky.' },
+  ] },
+  procedural: { label: 'Procedural tools', kicker: 'the planter', intro: 'Rules that grow things. Everything in this planter is generated by code, too.', items: [
+    { t: 'Procedural Mushroom Tool', y: 2022, k: 'Houdini', img: P('projects/procedural-mushroom-tool/mushroom_still.png'), d: 'Stylized mushrooms with space-colonization growth animation.' },
+    { t: 'Procedural Flower Tool', y: 2021, k: 'Houdini', img: P('projects/procedural-flower-tool/Active_Render.0001.1.png'), d: 'Customizable stylized flowers with art-directable parameters.' },
+    { t: 'L-System Apple Tree', y: 2021, k: 'WebGL · TypeScript', img: P('projects/l-system-apple-tree/tree_thumbnail.png'), d: 'A procedural apple tree generator built on L-systems.' },
+  ] },
+  art: { label: '3D art', kicker: 'the gallery wall', intro: 'Characters and environments, sculpted, textured and lit by hand.', items: [
+    { t: 'Honey Lemon Room', y: 2022, k: 'Unreal', img: P('projects/honey-lemon-room/lighted_room.png'), d: 'A cozy stylized bedroom built and lit in Unreal Engine.' },
+    { t: 'Alala, Female Warrior', y: 2021, k: 'ZBrush', img: P('art/3D art/female-warrior/face_shot_dual_lighting_edited.jpg'), d: 'A strong heroine: my first ZBrush character.' },
+    { t: 'Dwarf Character', y: 2021, k: 'ZBrush · Maya · Substance', img: P('art/3D art/dwarf/dwarf_hd_render_edited.jpg'), d: 'Sculpted, retopologized and textured.' },
+    { t: 'Sigrid, Space Elf', y: 2020, k: 'ZBrush · Maya', img: P('art/3D art/space-elf/front_profile_edited_edited.jpg'), d: 'A stylized space elf with detailed costume design.' },
+    { t: 'Cozy Reading Nook', y: 2019, k: 'Character & environment', img: P('art/3D art/cozy-reading-nook/frank_in_nook_right_chair.avif'), d: 'Frank, a domesticated Anton Ego, reading on a snowy night.' },
+  ] },
+  sketch: { label: 'Sketchbook', kicker: 'the easel', intro: 'Paintings, figure studies and doodles: the analog side.', sketches: [
+    P('art/2D art/Digital Art/flower_girl.PNG'), P('art/2D art/Pencil Sketches/figure_woman.png'), P('art/2D art/Digital Art/driver.JPG'), P('art/2D art/Pencil Sketches/library_perspective.png'),
+  ] },
+  about: { label: 'About me', kicker: 'the armchair', about: true },
+  contact: { label: 'Say hi', kicker: 'the window', contact: true },
+};
+const ORDER = ['work', 'realtime', 'procedural', 'art', 'sketch', 'about', 'contact'];
+
+// =====================================================================
+// Look
+// =====================================================================
+const C = {
+  floor: 0xe3cfb6, wall: 0xeee5f5, wallSide: 0xe6dcf1, trim: 0xfaf6f0, sage: 0x9cb89a, sageDark: 0x8fae8d,
+  leaf: [0x5f8f6a, 0x6f9e78, 0x7fae86, 0x4f7d5c], pot: 0xc98b6b, lavender: 0xc4b1ee, wood: 0xb98b67, woodLight: 0xd9b48e,
+  cream: 0xf7efe2, ink: 0x3e3463, lampLight: 0xffc98a, cork: 0xc8a27a, cap: 0xd9574f,
+};
+const PAINT_RADIUS = 4;          // Kuwahara window in pixels: bigger reads as broader strokes
+const HOVER_TINT = new THREE.Color(0x8b5cf6), HOVER_GLOW = .22;
+const HOME = { pos: new THREE.Vector3(8.4, 5.8, 9.6), look: new THREE.Vector3(-.2, 1.2, -.4) };
+const FOCUS_DIST = 4.2;          // how close the camera comes to a spot it focuses on
+const MOVE_SECONDS = 1.1;
+
+// =====================================================================
+// Renderer
+// =====================================================================
+const host = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(1); // the paint filter sets the look; extra pixels only cost time
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xefe6f4);
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+
+// helpers
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .9, ...extra });
+function add(geo, material, x, y, z, parent) {
+  const m = new THREE.Mesh(geo, material); m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+const box = (w, h, d, color, x, y, z, parent) => add(new THREE.BoxGeometry(w, h, d), typeof color === 'number' ? mat(color) : color, x, y + h / 2, z, parent);
+const group = (x, y, z, parent = scene) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const loader = new THREE.TextureLoader();
+const tex = (url) => { const t = loader.load(url); t.colorSpace = THREE.SRGBColorSpace; return t; };
+function leaf(size, color, parent, x, y, z, rx, ry, rz) {
+  const m = add(new THREE.SphereGeometry(size, 10, 6), mat(color), x, y, z, parent);
+  m.scale.set(1, .22, .62); m.rotation.set(rx, ry, rz); return m;
+}
+const UP = new THREE.Vector3(0, 1, 0);
+function stick(a, b, r0, r1, color, parent) { // a cylinder from a to b
+  const d = b.clone().sub(a), m = add(new THREE.CylinderGeometry(r1, r0, d.length(), 6), mat(color), 0, 0, 0, parent);
+  m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.normalize()); return m;
+}
+function frame(parent, x, y, w, h, url, color = C.cream) {
+  const g = group(x, y, 0, parent);
+  add(new THREE.BoxGeometry(w + .1, h + .1, .05), mat(color), 0, 0, .025, g);
+  add(new THREE.PlaneGeometry(w, h), mat(0xffffff, { map: tex(url), roughness: .6 }), 0, 0, .052, g);
+  return g;
+}
+
+// =====================================================================
+// The room: a cut-away corner
+// =====================================================================
+const room = group(0, 0, 0);
+box(6, .2, 6, C.floor, 0, -.2, 0, room);
+box(6, 4, .2, C.wall, 0, 0, -3.1, room);
+box(.2, 4, 6, C.wallSide, -3.1, 0, 0, room);
+box(6, .18, .06, C.trim, 0, 0, -2.98, room); box(.06, .18, 6, C.trim, -2.98, 0, 0, room);
+add(new THREE.CylinderGeometry(1.6, 1.6, .03, 48), mat(C.lavender), .3, .015, .5, room);
+
+const zoneGroups = {};
+
+// ---- contact: the window, looking out on a dusk landscape ----
+function landscapeTexture(w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  ['#3b2f5c', '#5b4377', '#8a5578', '#c46f78', '#f0a07f', '#f8c495'].forEach((c, i, a) => { g.fillStyle = c; g.fillRect(0, i * h * .62 / a.length, w, h * .62 / a.length + 1); });
+  g.fillStyle = '#ffe0b0'; g.beginPath(); g.arc(w * .65, h * .58, w * .07, 0, 7); g.fill();
+  ['#6b5590', '#4a3b70', '#30284f', '#1f1a36'].forEach((c, i) => {
+    g.fillStyle = c; g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += w / 40) g.lineTo(x, h * (.55 + i * .1) - Math.sin(x / w * 6 + i * 2) * h * .04 - Math.sin(x / w * 17 + i) * h * .015);
+    g.lineTo(w, h); g.fill();
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+{
+  const win = zoneGroups.contact = group(-2.99, 2.3, .9); win.rotation.y = Math.PI / 2;
+  add(new THREE.PlaneGeometry(1.7, 1.4), new THREE.MeshBasicMaterial({ map: landscapeTexture(512, 420) }), 0, 0, .01, win);
+  [[0, .74, 1.86, .08], [0, -.74, 1.86, .12], [-.89, 0, .08, 1.5], [.89, 0, .08, 1.5], [0, 0, .05, 1.4]].forEach(([x, y, w, h]) => add(new THREE.BoxGeometry(w, h, .08), mat(C.trim), x, y, .04, win));
+  box(1.9, .06, .22, C.trim, 0, -.82, .1, win); // sill
+  const potted = group(.55, -.79, .1, win); add(new THREE.CylinderGeometry(.08, .06, .12, 12), mat(C.pot), 0, .06, 0, potted);
+  for (let i = 0; i < 6; i++) leaf(.06, C.leaf[i % 4], potted, Math.cos(i) * .04, .17 + rnd() * .06, Math.sin(i) * .04, .8, i, 0);
+}
+
+// ---- about: the armchair under the window, with a lamp beside it ----
+{
+  const chair = zoneGroups.about = group(-2.05, 0, .9); chair.rotation.y = Math.PI / 2 - .3;
+  box(1.1, .45, .95, C.sage, 0, 0, 0, chair); box(1.1, .75, .25, C.sage, 0, .45, -.36, chair);
+  box(.2, .35, .95, C.sageDark, -.55, .45, 0, chair); box(.2, .35, .95, C.sageDark, .55, .45, 0, chair);
+  box(.5, .12, .4, 0xf0d5b0, .15, .45, .05, chair); // a cushion
+  box(.32, .07, .24, 0x8b7bc4, -.2, .45, .15, chair); // a book left open on the seat
+}
+const lamp = group(-2.35, 0, -.35);
+add(new THREE.CylinderGeometry(.22, .25, .05, 20), mat(C.ink), 0, .025, 0, lamp);
+add(new THREE.CylinderGeometry(.025, .025, 1.9, 8), mat(C.ink), 0, .95, 0, lamp);
+const shade = add(new THREE.CylinderGeometry(.22, .36, .38, 24, 1, true), mat(0xfff0d8, { emissive: C.lampLight, emissiveIntensity: 1.1, side: THREE.DoubleSide }), 0, 1.95, 0, lamp); shade.castShadow = false;
+const bulb = new THREE.PointLight(C.lampLight, 9, 9, 1.6); bulb.position.set(0, 1.85, 0); bulb.castShadow = true; bulb.shadow.mapSize.set(1024, 1024); bulb.shadow.radius = 6; lamp.add(bulb);
+
+// ---- real-time: the desk, monitor, a voxel block, and the Wee Wonderer figurine ----
+function voxelFace(top) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 16; const g = cv.getContext('2d');
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const grass = top || y < 3 + (x * 7 % 3 === 0 ? 1 : 0), v = rnd() * 18;
+    g.fillStyle = grass ? `rgb(${95 + v},${150 + v},${85 + v})` : `rgb(${140 + v},${100 + v},${70 + v})`; g.fillRect(x, y, 1, 1);
+  }
+  const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace; return mat(0xffffff, { map: t });
+}
+const desk = zoneGroups.realtime = group(-1.35, 0, -2.6);
+box(1.9, .06, .8, C.woodLight, 0, .78, 0, desk);
+[[-.88, -.34], [.88, -.34], [-.88, .34], [.88, .34]].forEach(([x, z]) => box(.06, .78, .06, C.wood, x, 0, z, desk));
+const monitor = group(-.2, .81, -.12, desk);
+box(.2, .02, .14, C.ink, 0, 0, 0, monitor); box(.04, .3, .04, C.ink, 0, 0, -.02, monitor);
+box(.92, .56, .04, C.ink, 0, .24, 0, monitor);
+add(new THREE.PlaneGeometry(.86, .5), new THREE.MeshBasicMaterial({ map: tex(P('projects/wee-wonderer/wee-wonderer-thumbnail.jpg')) }), 0, .52, .022, monitor);
+box(.5, .02, .16, 0xf4efe8, -.15, .81, .22, desk); // keyboard
+{
+  const side = voxelFace(false), top = voxelFace(true);
+  const block = add(new THREE.BoxGeometry(.22, .22, .22), [side, side, top, side, side, side], .62, .92, .05, desk); block.rotation.y = .5;
+}
+const mug = group(.4, .81, .25, desk); add(new THREE.CylinderGeometry(.06, .055, .13, 16), mat(C.lavender), 0, .065, 0, mug);
+let mixer;
+new GLTFLoader().loadAsync('assets/chibi.glb').then((gltf) => {
+  const m = gltf.scene, b = new THREE.Box3().setFromObject(m), s = .32 / (b.max.y - b.min.y);
+  m.scale.setScalar(s); m.position.set(.35, .81 - b.min.y * s, .05);
+  m.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  desk.add(m); markZone(desk, 'realtime');
+  // face the viewer. The model's front is +Z: Wee Wonderer turns it with atan2(velocity.x, velocity.z) (controller.ts)
+  const at = m.getWorldPosition(new THREE.Vector3());
+  m.rotation.y = Math.atan2(HOME.pos.x - at.x, HOME.pos.z - at.z);
+  mixer = new THREE.AnimationMixer(m);
+  const idle = gltf.animations.find((c) => c.name === 'idle'); if (idle) mixer.clipAction(idle).play();
+});
+
+// ---- work: a corkboard above the desk with pinned shots and ID badges ----
+{
+  const board = zoneGroups.work = group(-1.35, 2.45, -2.99);
+  box(1.6, 1.05, .05, C.wood, 0, -.525, 0, board); box(1.5, .95, .06, C.cork, 0, -.475, .01, board);
+  const pin = (x, y, c) => add(new THREE.SphereGeometry(.025, 8, 6), mat(c), x, y, .1, board);
+  const shot = frame(board, -.33, .1, .55, .36, ZONES.work.items[0].img, 0xffffff); shot.rotation.z = .04; shot.position.z = .04; pin(-.33, .3, 0xd9574f);
+  const shot2 = frame(board, .38, -.05, .5, .34, ZONES.work.items[1].img, 0xffffff); shot2.rotation.z = -.05; shot2.position.z = .04; pin(.38, .14, 0x8b5cf6);
+  [[-.45, -.3, 'logos/meta-logo.png'], [.1, -.33, 'logos/applied_intuition_inc_logo.jpeg']].forEach(([x, y, logo]) => {
+    const badge = frame(board, x, y, .2, .2, P(logo), 0xffffff); badge.position.z = .04; badge.rotation.z = rnd() * .2 - .1;
+    add(new THREE.BoxGeometry(.02, .22, .01), mat(0x8b5cf6), x, y + .21, .06, board); // lanyard
+  });
+}
+
+// ---- 3D art: a salon-hung gallery wall ----
+{
+  const wall = zoneGroups.art = group(1.35, 0, -2.98);
+  [[0, -.55, 2.55, .85, .6], [1, .45, 2.75, .5, .6], [2, -.75, 1.85, .45, .55], [3, .05, 1.75, .45, .55], [4, .85, 1.95, .5, .42]]
+    .forEach(([i, x, y, w, h]) => frame(wall, x, y, w, h, ZONES.art.items[i].img));
+  // a low credenza under it
+  box(2.1, .62, .45, C.wood, .05, 0, .2, wall);
+  [-.55, .05, .65].forEach((x) => box(.56, .5, .02, C.woodLight, x, .06, .43, wall));
+  const bust = group(-.7, .62, .2, wall); add(new THREE.SphereGeometry(.1, 16, 12), mat(0xf4efe8), 0, .26, 0, bust); add(new THREE.CylinderGeometry(.08, .12, .16, 12), mat(0xf4efe8), 0, .08, 0, bust);
+  const vase = group(.7, .62, .2, wall); add(new THREE.CylinderGeometry(.07, .1, .3, 14), mat(C.lavender), 0, .15, 0, vase);
+  for (let i = 0; i < 3; i++) stick(new THREE.Vector3(0, .25, 0), new THREE.Vector3((i - 1) * .08, .55, 0), .008, .006, 0x6f9e78, vase);
+}
+
+// ---- procedural: a planter whose plants are generated here, at load ----
+{
+  const bed = zoneGroups.procedural = group(2.05, 0, .55); bed.rotation.y = -.15;
+  box(1.5, .4, .7, C.wood, 0, 0, 0, bed); box(1.4, .04, .6, 0x6b4f3a, 0, .38, 0, bed);
+  // a little L-system-style tree: each branch splits in two or three, apples at the tips
+  (function branch(a, dir, len, r, depth) {
+    const b = a.clone().addScaledVector(dir, len); stick(a, b, r, r * .7, C.wood, bed);
+    if (depth === 0) {
+      leaf(.11, C.leaf[Math.floor(rnd() * 4)], bed, b.x, b.y, b.z, rnd(), rnd() * 6, rnd());
+      if (rnd() < .4) add(new THREE.SphereGeometry(.04, 10, 8), mat(C.cap), b.x, b.y - .05, b.z, bed);
+      return;
+    }
+    const kids = rnd() < .35 ? 3 : 2;
+    for (let i = 0; i < kids; i++) {
+      const d = dir.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), (rnd() - .5) * 1.1).applyAxisAngle(UP, (i / kids) * Math.PI * 2 + rnd()).normalize();
+      branch(b, d, len * .74, r * .7, depth - 1);
+    }
+  })(new THREE.Vector3(.4, .4, 0), UP.clone(), .45, .045, 5); // at the end away from the desk, so it never hides it
+  // mushrooms
+  for (let i = 0; i < 5; i++) {
+    const x = -.6 + i * .12 + rnd() * .05, z = (rnd() - .5) * .4, h = .1 + rnd() * .12, s = .07 + rnd() * .05;
+    add(new THREE.CylinderGeometry(.018, .025, h, 8), mat(0xf4efe8), x, .4 + h / 2, z, bed);
+    add(new THREE.SphereGeometry(s, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(C.cap), x, .4 + h, z, bed).scale.y = .7;
+    for (let k = 0; k < 4; k++) { const a = rnd() * 6; add(new THREE.SphereGeometry(.012, 6, 4), mat(0xffffff), x + Math.cos(a) * s * .55, .4 + h + s * .45, z + Math.sin(a) * s * .55, bed); }
+  }
+  // flowers
+  for (let i = 0; i < 4; i++) {
+    const x = -.05 + rnd() * .2, z = (rnd() - .5) * .45, h = .25 + rnd() * .15, top = new THREE.Vector3(x, .4 + h, z);
+    stick(new THREE.Vector3(x, .4, z), top, .01, .008, 0x6f9e78, bed);
+    add(new THREE.SphereGeometry(.025, 8, 6), mat(0xf6c453), top.x, top.y, top.z, bed);
+    for (let p = 0; p < 6; p++) { const a = p / 6 * Math.PI * 2; const pt = add(new THREE.SphereGeometry(.035, 8, 6), mat([0xc4b1ee, 0xf2b5c8][i % 2]), top.x + Math.cos(a) * .045, top.y, top.z + Math.sin(a) * .045, bed); pt.scale.set(1, .3, .6); pt.rotation.y = -a; }
+  }
+}
+
+// ---- sketchbook: the easel, holding one of your sketches ----
+{
+  const easel = zoneGroups.sketch = group(.5, 0, 2.3); // front-centre: clear of the camera's view of the desk and the armchair
+  easel.rotation.y = Math.atan2(HOME.pos.x - easel.position.x, HOME.pos.z - easel.position.z) - .3;
+  [[-.32, .15], [.32, -.15]].forEach(([x, rz]) => { const l = add(new THREE.BoxGeometry(.05, 2.1, .05), mat(C.wood), x, 1.05, 0, easel); l.rotation.z = rz; });
+  const back = add(new THREE.BoxGeometry(.05, 2, .05), mat(C.wood), 0, 1, -.38, easel); back.rotation.x = -.35;
+  box(.9, .04, .12, C.wood, 0, .85, .04, easel);
+  add(new THREE.BoxGeometry(.7, .85, .03), mat(0xffffff, { map: tex(ZONES.sketch.sketches[0]) }), 0, 1.32, .06, easel);
+  const stool = group(.55, 0, .35, easel); box(.3, .04, .3, C.woodLight, 0, .5, 0, stool);
+  [[-.12, -.12], [.12, -.12], [-.12, .12], [.12, .12]].forEach(([x, z]) => box(.03, .5, .03, C.wood, x, 0, z, stool));
+  box(.2, .02, .14, 0xf7efe2, 0, .54, 0, stool); // palette
+  [0xd9574f, 0x8b5cf6, 0xf6c453, 0x6f9e78].forEach((c, i) => add(new THREE.SphereGeometry(.018, 6, 4), mat(c), -.06 + i * .04, .565, (i % 2) * .04 - .02, stool));
+}
+
+// ---- decor: big plant in the corner, hanging pothos ----
+{
+  const fig = group(-2.5, 0, -1.55);
+  add(new THREE.CylinderGeometry(.28, .22, .5, 20), mat(C.pot), 0, .25, 0, fig);
+  add(new THREE.CylinderGeometry(.03, .04, 1.7, 6), mat(C.wood), 0, 1.2, 0, fig);
+  for (let i = 0; i < 30; i++) { const a = rnd() * Math.PI * 2, r = .1 + rnd() * .4; leaf(.16 + rnd() * .08, C.leaf[i % 4], fig, Math.cos(a) * r, .8 + rnd() * 1.5, Math.sin(a) * r, rnd() - .5, a, rnd() - .5); }
+  const hang = group(.25, 3.55, -2.7);
+  add(new THREE.CylinderGeometry(.14, .1, .18, 14), mat(C.cream), 0, 0, 0, hang);
+  for (let v = 0; v < 3; v++) for (let i = 0; i < 9; i++) leaf(.07, C.leaf[(i + v) % 4], hang, (v - 1) * .12 + Math.sin(i * .9 + v) * .04, -.1 - i * (.11 + v * .03), .08, rnd() * .6, rnd() * 6, .4 + rnd() * .6);
+}
+
+// light: cool lavender ambient, dusk through the window, warm lamp
+scene.add(new THREE.HemisphereLight(0xf2eaff, 0xb59a84, 1.15));
+const dusk = new THREE.DirectionalLight(0xffb3a0, 1.1); dusk.position.set(-8, 5, 2); scene.add(dusk);
+
+// =====================================================================
+// Zones: which meshes belong to which spot, where its label sits, where the camera goes
+// =====================================================================
+function markZone(g, id) { g.traverse((o) => { if (o.isMesh) o.userData.zone = id; }); }
+const zoneInfo = {};
+for (const id of ORDER) {
+  const g = zoneGroups[id]; markZone(g, id);
+  const bounds = new THREE.Box3().setFromObject(g), center = bounds.getCenter(new THREE.Vector3());
+  const anchor = new THREE.Vector3(center.x, bounds.max.y + .15, center.z);
+  const back = HOME.pos.clone().sub(HOME.look).normalize();
+  zoneInfo[id] = { center, anchor, view: { pos: center.clone().addScaledVector(back, FOCUS_DIST), look: center } };
+}
+
+// =====================================================================
+// Painterly post: Kuwahara filter + paper tooth
+// =====================================================================
+const Kuwahara = {
+  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2() } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform vec2 resolution; varying vec2 vUv;
+    const int R = ${PAINT_RADIUS};
+    void quadrant(int x0, int y0, out vec3 mean, out float variance) {
+      vec3 m = vec3(0.0), s = vec3(0.0); vec2 px = 1.0 / resolution;
+      for (int j = 0; j <= R; j++) for (int i = 0; i <= R; i++) {
+        vec3 c = texture2D(tDiffuse, vUv + vec2(float(x0 + i), float(y0 + j)) * px).rgb; m += c; s += c * c;
+      }
+      float n = float((R + 1) * (R + 1)); m /= n; s = abs(s / n - m * m);
+      mean = m; variance = s.r + s.g + s.b;
+    }
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec3 m0, m1, m2, m3; float v0, v1, v2, v3;
+      quadrant(-R, -R, m0, v0); quadrant(0, -R, m1, v1); quadrant(-R, 0, m2, v2); quadrant(0, 0, m3, v3);
+      vec3 col = m0; float best = v0;
+      if (v1 < best) { best = v1; col = m1; } if (v2 < best) { best = v2; col = m2; } if (v3 < best) { col = m3; }
+      col += (hash(floor(vUv * resolution / 2.0)) - 0.5) * 0.035;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const paint = new ShaderPass(Kuwahara); composer.addPass(paint);
+composer.addPass(new OutputPass());
+
+let size = { w: 1, h: 1 };
+function resize() {
+  size = { w: innerWidth, h: innerHeight };
+  renderer.setSize(size.w, size.h); composer.setSize(size.w, size.h);
+  paint.uniforms.resolution.value.set(size.w, size.h);
+  camera.aspect = size.w / size.h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+// =====================================================================
+// UI: spot labels, menu, panel
+// =====================================================================
+const spotsEl = document.getElementById('spots'), panel = document.getElementById('panel');
+const spotEls = {};
+for (const id of ORDER) {
+  const b = document.createElement('button'); b.className = 'spot'; b.innerHTML = `<i></i><span>${ZONES[id].label}</span>`;
+  b.addEventListener('click', () => focus(id)); b.addEventListener('mouseenter', () => setHover(id)); b.addEventListener('mouseleave', () => setHover(null));
+  spotsEl.appendChild(b); spotEls[id] = b;
+}
+const menu = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
+document.getElementById('menuList').innerHTML = ORDER.map((id) => `<li><button data-id="${id}">${ZONES[id].label}<small>${ZONES[id].kicker}</small></button></li>`).join('') + `<li><button data-href="/Samantha_Lee_Resume.pdf">Résumé (PDF)</button></li>`;
+menuBtn.addEventListener('click', () => { const open = menu.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); });
+menu.querySelectorAll('li button').forEach((b) => b.addEventListener('click', () => { menu.classList.remove('open'); if (b.dataset.id) focus(b.dataset.id); }));
+
+function panelHTML(id) {
+  const z = ZONES[id];
+  const head = `<button class="back" id="back">← back to the room</button><div class="kicker">${z.kicker}</div><h2>${z.label}</h2>`;
+  if (z.about) return head + `<div class="about"><img src="${P('about-me-headshot.JPG')}" alt="Sam Lee" /></div>
+    <p class="intro">I'm a technical artist in San Francisco. I work on real-time graphics, procedural tools and pipelines for games, VR/AR and simulation.</p>
+    <p class="intro">I came to graphics through storytelling. Off the clock I paint landscapes and figures, play board games, and keep too many plants.</p>
+    <div class="btns"><a class="primary" href="/Samantha_Lee_Resume.pdf">Résumé</a><a class="secondary" href="#" data-go="contact">Say hi</a></div>`;
+  if (z.contact) return head + `<p class="intro">Open to technical art roles and fun collaborations. The window's always open.</p>
+    <div class="btns"><a class="primary" href="mailto:smlee.graphics@gmail.com">Email me</a><a class="secondary" href="/Samantha_Lee_Resume.pdf">Résumé</a></div>`;
+  if (z.sketches) return head + `<p class="intro">${z.intro}</p><div class="sketches">${z.sketches.map((s) => `<img src="${s}" alt="" />`).join('')}</div>
+    <div class="btns"><a class="primary" href="/art/sketchbook">Open the sketchbook</a></div>`;
+  return head + `<p class="intro">${z.intro}</p><div class="items">${z.items.map((it) => `
+    <a class="item" href="#"><img src="${it.img}" alt="" /><div><div class="meta">${it.y} · ${it.k}</div><h3>${it.t}</h3><p>${it.d}</p></div></a>`).join('')}</div>`;
+}
+
+// =====================================================================
+// Camera moves and hover
+// =====================================================================
+const cam = { pos: HOME.pos.clone(), look: HOME.look.clone(), offset: 0 };
+let move = null, focused = null, hovered = null;
+function goTo(view, offset) {
+  move = { from: { pos: cam.pos.clone(), look: cam.look.clone(), offset: cam.offset }, to: { pos: view.pos, look: view.look, offset }, t0: performance.now() };
+}
+function focus(id) {
+  focused = id; setHover(null);
+  panel.innerHTML = panelHTML(id);
+  panel.querySelector('#back').addEventListener('click', unfocus);
+  panel.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); focus(a.dataset.go); }));
+  document.body.classList.add('focused'); document.getElementById('hint').style.opacity = 0;
+  // shift the picture left by half the panel, so the spot sits centred in what's left of the screen
+  goTo(zoneInfo[id].view, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--panel-w')) / 2);
+}
+function unfocus() { focused = null; document.body.classList.remove('focused'); goTo(HOME, 0); }
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { menu.classList.remove('open'); if (focused) unfocus(); } });
+
+const tinted = new Map(); // mesh → its own emissive, to restore after hover
+function setHover(id) {
+  if (id === hovered) return;
+  hovered = id;
+  for (const [m, orig] of tinted) { m.material.emissive.copy(orig.color); m.material.emissiveIntensity = orig.intensity; }
+  tinted.clear();
+  for (const [zid, el] of Object.entries(spotEls)) el.classList.toggle('hot', zid === id);
+  renderer.domElement.style.cursor = id ? 'pointer' : 'default';
+  if (!id) return;
+  zoneGroups[id].traverse((m) => {
+    if (!m.isMesh || !m.material.emissive) return;
+    tinted.set(m, { color: m.material.emissive.clone(), intensity: m.material.emissiveIntensity });
+    m.material.emissive.copy(HOVER_TINT); m.material.emissiveIntensity = HOVER_GLOW;
+  });
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), pointer = { x: 0, y: 0 };
+function zoneAt(e) {
+  ndc.set(e.clientX / size.w * 2 - 1, -(e.clientY / size.h) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(Object.values(zoneGroups), true)[0];
+  return hit?.object.userData.zone ?? null;
+}
+renderer.domElement.addEventListener('pointermove', (e) => { pointer.x = e.clientX / size.w * 2 - 1; pointer.y = -(e.clientY / size.h) * 2 + 1; if (!focused) setHover(zoneAt(e)); });
+renderer.domElement.addEventListener('click', (e) => { const id = zoneAt(e); if (id && id !== focused) focus(id); else if (!id && focused) unfocus(); });
+
+// =====================================================================
+// Loop
+// =====================================================================
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const timer = new THREE.Timer();
+const p = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  timer.update(); mixer?.update(timer.getDelta());
+  if (move) {
+    const t = Math.min((performance.now() - move.t0) / 1000 / MOVE_SECONDS, 1), k = ease(t);
+    cam.pos.lerpVectors(move.from.pos, move.to.pos, k); cam.look.lerpVectors(move.from.look, move.to.look, k);
+    cam.offset = THREE.MathUtils.lerp(move.from.offset, move.to.offset, k);
+    if (t === 1) move = null;
+  }
+  // a little parallax with the pointer, less when focused
+  const sway = focused ? .15 : .6;
+  camera.position.set(cam.pos.x + pointer.x * sway, cam.pos.y + pointer.y * sway * .5, cam.pos.z - pointer.x * sway * .7);
+  camera.lookAt(cam.look);
+  if (cam.offset) camera.setViewOffset(size.w, size.h, cam.offset, 0, size.w, size.h); else camera.clearViewOffset();
+
+  for (const id of ORDER) {
+    p.copy(zoneInfo[id].anchor).project(camera);
+    const el = spotEls[id]; el.style.left = ((p.x + 1) / 2 * size.w) + 'px'; el.style.top = ((1 - p.y) / 2 * size.h) + 'px';
+  }
+  composer.render();
+});
+</script>
+</body>
+</html>

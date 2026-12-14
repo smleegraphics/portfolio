@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sam Lee — Personal Directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  img { display: block; }
+  a { color: inherit; text-decoration: none; }
+  :root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .switcher { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(20,18,30,.88); backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+  .switcher button { border: 0; background: transparent; color: #cfc9e6; font: 500 13px Inter; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+  .switcher button.on { background: #8b5cf6; color: #fff; }
+  .concept { display: none; min-height: 100vh; }
+  .concept.on { display: block; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 40px; }
+
+  /* =============== 1. POSTER LANDSCAPE =============== */
+  #poster { background: #fbf5ea; color: #3e3463; padding-bottom: 120px; }
+  #poster nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 40px; font-size: 14px; font-weight: 500; position: relative; z-index: 2; }
+  #poster nav .mark { font: 800 15px Fraunces; letter-spacing: .14em; }
+  #poster nav .links { display: flex; gap: 28px; }
+  #poster nav .links a:hover { color: #8b5cf6; }
+  #poster .hero { position: relative; height: 86vh; min-height: 560px; margin-top: -66px; overflow: hidden; }
+  #poster .hero svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #poster .hero::after { content: ''; position: absolute; inset: 0; background: var(--grain); opacity: .22; mix-blend-mode: multiply; pointer-events: none; }
+  #poster .htext { position: absolute; left: 0; right: 0; top: 20%; text-align: center; z-index: 2; }
+  #poster .eyebrow { font: 500 12px Inter; letter-spacing: .3em; text-transform: uppercase; }
+  #poster h1 { font: 800 clamp(64px, 9vw, 128px)/.95 Fraunces; letter-spacing: .06em; margin: 14px 0 16px; }
+  #poster .htext p { font-size: 18px; max-width: 34em; margin: 0 auto; line-height: 1.55; color: #5a4f86; }
+  #poster .facts { display: flex; justify-content: center; gap: 28px; margin-top: 22px; font: 500 13px Inter; color: #6b5aa8; }
+  #poster .facts span::before { content: '◆'; font-size: 8px; margin-right: 8px; vertical-align: 2px; color: #b9a3ea; }
+  #poster h2 { font: 800 15px Fraunces; letter-spacing: .25em; text-transform: uppercase; text-align: center; margin: 80px 0 36px; }
+  #poster h2::before, #poster h2::after { content: '———'; color: #c9b8f0; margin: 0 16px; letter-spacing: 0; }
+  #poster .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .pcard { background: #fff; padding: 14px 14px 18px; border-radius: 6px; box-shadow: 0 1px 0 #e9dfcf, 0 14px 30px -18px #3e346355; transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+  .pcard:hover { transform: translateY(-6px); box-shadow: 0 1px 0 #e9dfcf, 0 26px 40px -20px #3e346366; }
+  .pcard .art { position: relative; aspect-ratio: 4/5; border-radius: 999px 999px 4px 4px; overflow: hidden; background: #ecdffd; }
+  .pcard .art img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .pcard:hover .art img { transform: scale(1.04); }
+  .pcard .art::after { content: ''; position: absolute; inset: 0; background: var(--grain); opacity: .18; mix-blend-mode: multiply; }
+  .pcard .no { display: flex; justify-content: space-between; font: 500 11px 'JetBrains Mono'; color: #9d8fc6; margin-top: 14px; }
+  .pcard h3 { font: 800 19px Fraunces; letter-spacing: .04em; margin-top: 4px; text-transform: uppercase; }
+  .pcard p { font-size: 14px; color: #6b6290; line-height: 1.5; margin-top: 6px; }
+  .pcard .co { display: inline-block; font: 600 11px Inter; letter-spacing: .08em; text-transform: uppercase; background: #3e3463; color: #fbf5ea; padding: 4px 8px; border-radius: 3px; position: absolute; top: 46%; left: 50%; transform: translateX(-50%); z-index: 2; }
+
+  /* =============== 2. TINY PLANET =============== */
+  #planet { background: #f7f3fb; color: #2a2340; padding-bottom: 120px; }
+  #planet nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 40px; font-size: 14px; font-weight: 500; }
+  #planet nav .mark { font: 600 18px Fraunces; }
+  #planet nav .mark span { color: #8b5cf6; }
+  #planet nav .links { display: flex; gap: 6px; }
+  #planet nav .links a { padding: 7px 14px; border-radius: 999px; }
+  #planet nav .links a:hover { background: #ece4fb; }
+  #planet .hero { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 20px; min-height: 78vh; }
+  #planet h1 { font: 600 clamp(42px, 5vw, 66px)/1.05 Fraunces; letter-spacing: -.02em; }
+  #planet h1 em { font-style: italic; color: #7c3aed; }
+  #planet .hero p { font-size: 18px; line-height: 1.6; color: #5b5375; margin-top: 18px; max-width: 30em; }
+  #planet .creds { margin-top: 24px; display: grid; gap: 8px; font-size: 14px; color: #4a4262; }
+  #planet .creds div { display: flex; gap: 10px; align-items: center; }
+  #planet .creds img { width: 18px; height: 18px; object-fit: contain; border-radius: 4px; }
+  #planet .cta { margin-top: 28px; display: flex; gap: 10px; }
+  #planet .cta a { padding: 11px 20px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  #planet .cta .p { background: #2a2340; color: #fff; }
+  #planet .cta .s { border: 1.5px solid #d8cdef; }
+  #planetHost { position: relative; height: 640px; cursor: grab; }
+  #planetHost:active { cursor: grabbing; }
+  #planetHost .cap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); font: 12px 'JetBrains Mono'; color: #9a90b8; white-space: nowrap; }
+  #planet .sect { display: flex; justify-content: space-between; align-items: baseline; margin: 40px 0 22px; }
+  #planet .sect h2 { font: 600 30px Fraunces; }
+  #planet .sect a { font-size: 14px; color: #7c3aed; font-weight: 600; }
+  #planet .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .tcard { border-radius: 18px; background: #fff; overflow: hidden; box-shadow: 0 1px 2px #2a234010, 0 8px 24px -14px #2a234040; transition: transform .3s, box-shadow .3s; }
+  .tcard:hover { transform: translateY(-4px); box-shadow: 0 1px 2px #2a234010, 0 20px 34px -16px #2a234055; }
+  .tcard .art { aspect-ratio: 16/11; overflow: hidden; position: relative; }
+  .tcard .art img { width: 100%; height: 100%; object-fit: cover; }
+  .tcard .badge { position: absolute; top: 10px; left: 10px; background: #fffffff0; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .tcard .badge img { width: 14px; height: 14px; object-fit: contain; }
+  .tcard .body { padding: 16px 18px 18px; }
+  .tcard h3 { font: 600 19px Fraunces; }
+  .tcard p { font-size: 14px; color: #6b6385; margin-top: 6px; line-height: 1.5; }
+  .tcard .tags { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .tcard .tags span { font: 500 11.5px Inter; padding: 3px 9px; border-radius: 999px; background: #f1ecfa; color: #6d4fc9; }
+
+  /* =============== 3. EVENING ROOM =============== */
+  #evening { --bg: #1c1626; --fg: #f1eafb; --mut: #a99dc0; --card: #241d30; --line: #2f2740; --dim: .55;
+    background: var(--bg); color: var(--fg); padding-bottom: 120px; position: relative; overflow: hidden; transition: background .8s, color .8s; }
+  #evening.day { --bg: #f6f0e7; --fg: #2b2338; --mut: #6f6680; --card: #fff; --line: #e9e0d2; --dim: 1; }
+  #evening .glow { position: absolute; border-radius: 50%; pointer-events: none; transition: opacity .8s; }
+  #evening.day .glow { opacity: 0; }
+  #evening nav { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 22px 40px; font-size: 14px; font-weight: 500; }
+  #evening nav .mark { font: 600 18px Fraunces; }
+  #evening nav .links { display: flex; gap: 26px; align-items: center; color: var(--mut); }
+  #evening nav .links a:hover { color: var(--fg); }
+  .switch { display: flex; align-items: center; gap: 8px; cursor: pointer; font: 12px 'JetBrains Mono'; color: var(--mut); user-select: none; }
+  .switch .t { width: 34px; height: 20px; border-radius: 999px; background: #3a3050; position: relative; transition: background .4s; }
+  .switch .t::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #ffcf8a; box-shadow: 0 0 10px #ffcf8a; transition: left .4s, background .4s, box-shadow .4s; }
+  #evening.day .switch .t { background: #e5dccd; }
+  #evening.day .switch .t::after { left: 17px; background: #fff; box-shadow: 0 1px 3px #0003; }
+  #evening .plants { position: absolute; top: 0; left: 0; width: 100%; height: 520px; pointer-events: none; z-index: 2; }
+  #evening .hero { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; min-height: 76vh; }
+  #evening .greet { font: 13px 'JetBrains Mono'; color: #ffcf8a; transition: color .8s; }
+  #evening.day .greet { color: #b7791f; }
+  #evening h1 { font: 600 clamp(40px, 4.8vw, 62px)/1.08 Fraunces; margin-top: 12px; letter-spacing: -.015em; }
+  #evening h1 em { font-style: italic; color: #c4b5fd; transition: color .8s; }
+  #evening.day h1 em { color: #7c3aed; }
+  #evening .hero p { color: var(--mut); font-size: 17.5px; line-height: 1.65; margin-top: 18px; max-width: 30em; }
+  #evening .creds { margin-top: 22px; font-size: 14px; color: var(--mut); line-height: 1.9; }
+  #evening .creds b { color: var(--fg); font-weight: 500; }
+  #evening .window { aspect-ratio: 4/3.4; border-radius: 160px 160px 14px 14px; overflow: hidden; position: relative; border: 10px solid #2c2339; box-shadow: 0 30px 80px -30px #000c, 0 0 0 1px #3a2f4c; transition: border-color .8s, box-shadow .8s; }
+  #evening.day .window { border-color: #fff; box-shadow: 0 30px 60px -30px #6b5a4a55; }
+  #evening .window svg { width: 100%; height: 100%; display: block; }
+  #evening .window::after { content: ''; position: absolute; inset: 0; background: var(--grain); opacity: .15; mix-blend-mode: overlay; }
+  #evening .wcap { font: 12px 'JetBrains Mono'; color: var(--mut); text-align: center; margin-top: 12px; }
+  #evening h2 { position: relative; z-index: 1; font: 600 28px Fraunces; margin: 30px 0 22px; }
+  #evening h2 small { font: 13px Inter; color: var(--mut); margin-left: 10px; }
+  #evening .grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .lcard { position: relative; background: var(--card); border-radius: 14px; border: 1px solid var(--line); transition: background .8s, border-color .8s; }
+  .lcard::before { content: ''; position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(closest-side, #ffcf8a30, transparent); opacity: 0; transition: opacity .6s; z-index: -1; }
+  .lcard:hover::before { opacity: 1; }
+  #evening.day .lcard::before { display: none; }
+  .lcard .art { aspect-ratio: 16/11; overflow: hidden; border-radius: 13px 13px 0 0; }
+  .lcard .art img { width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--dim)) saturate(.85); transition: filter .6s; }
+  .lcard:hover .art img { filter: brightness(1) saturate(1); }
+  .lcard .body { padding: 16px 18px 18px; }
+  .lcard .meta { font: 11.5px 'JetBrains Mono'; color: var(--mut); }
+  .lcard h3 { font: 600 19px Fraunces; margin-top: 6px; }
+  .lcard p { font-size: 14px; color: var(--mut); margin-top: 6px; line-height: 1.5; }
+
+  .ribbon { position: fixed; top: 0; left: 0; right: 0; z-index: 90; font: 12px Inter; text-align: center; padding: 6px; background: #8b5cf6; color: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ======================= 1. POSTER LANDSCAPE ======================= -->
+<section class="concept on" id="poster">
+  <nav><span class="mark">SAM LEE</span><div class="links"><a href="#">Work</a><a href="#">Sketchbook</a><a href="#">About</a><a href="#">Résumé</a></div></nav>
+  <div class="hero">
+    <svg id="posterSvg" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMax slice"></svg>
+    <div class="htext">
+      <div class="eyebrow">Technical Artist · San Francisco</div>
+      <h1>SAM LEE</h1>
+      <p>I build procedural tools, real-time worlds, and the pipelines that carry them, for games, VR and simulation.</p>
+      <div class="facts"><span>Meta Reality Labs</span><span>Applied Intuition</span></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <h2>Selected Work</h2>
+    <div class="grid" id="posterGrid"></div>
+  </div>
+</section>
+
+<!-- ======================= 2. TINY PLANET ======================= -->
+<section class="concept" id="planet">
+  <nav><span class="mark">sam lee<span>.</span></span><div class="links"><a href="#">Work</a><a href="#">Sketchbook</a><a href="#">About</a><a href="#">Résumé</a></div></nav>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>I build <em>small, cozy worlds</em> and the tools that grow them.</h1>
+        <p>Technical artist in San Francisco, working where procedural tools, real-time rendering and pipelines meet.</p>
+        <div class="creds">
+          <div><img src="public/images/logos/meta-logo.png" alt="" />Meta Reality Labs</div>
+          <div><img src="public/images/logos/applied_intuition_inc_logo.jpeg" alt="" />Applied Intuition</div>
+        </div>
+        <div class="cta"><a class="p" href="#">See my work</a><a class="s" href="#">About me</a></div>
+      </div>
+      <div id="planetHost"><div class="cap">drag to spin · every tree is placed procedurally</div></div>
+    </div>
+    <div class="sect"><h2>Selected work</h2><a href="#">All projects →</a></div>
+    <div class="grid" id="planetGrid"></div>
+  </div>
+</section>
+
+<!-- ======================= 3. EVENING ROOM ======================= -->
+<section class="concept" id="evening">
+  <div class="glow" style="width:700px;height:700px;right:-160px;top:-220px;background:radial-gradient(closest-side,#ffb86b26,transparent)"></div>
+  <div class="glow" style="width:800px;height:800px;left:-300px;top:200px;background:radial-gradient(closest-side,#8b5cf622,transparent)"></div>
+  <svg class="plants" id="plants"></svg>
+  <nav><span class="mark">Sam Lee</span><div class="links"><a href="#">Work</a><a href="#">Sketchbook</a><a href="#">About</a><span class="switch" id="lightSwitch"><span class="t"></span><span id="swLabel">lamp on</span></span></div></nav>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="greet" id="greet">good evening ☾</div>
+        <h1>Hi, I'm Sam. I make <em>cozy worlds</em> and the tools behind them.</h1>
+        <p>Technical artist in San Francisco. I move between art, engineering and pipeline: procedural tools, real-time environments and the systems that ship them.</p>
+        <div class="creds"><b>Work</b> · Meta Reality Labs, Applied Intuition<br/><b>Off-hours</b> · painting landscapes, tending too many plants</div>
+      </div>
+      <div><div class="window" id="windowArt"></div><div class="wcap">the view, painted in code · changes with your local time</div></div>
+    </div>
+    <h2>Selected work <small>hover to turn a lamp on</small></h2>
+    <div class="grid" id="eveningGrid"></div>
+  </div>
+</section>
+
+<div class="switcher">
+  <button data-c="poster" class="on">1 · Poster landscape</button>
+  <button data-c="planet">2 · Tiny planet</button>
+  <button data-c="evening">3 · Evening room</button>
+</div>
+
+<script>
+const P = 'public/images/';
+const work = [
+  { t: 'Wee Wonderer', y: 2026, k: 'Browser toy', tools: ['three.js', 'Gaussian splats'], img: P+'projects/wee-wonderer/wee-wonderer-thumbnail.jpg', d: 'A tiny figurine explores a Gaussian-splat scan of a real room, with collision built from the scan.' },
+  { t: 'Switchable Vistas', y: 2025, k: 'Meta Reality Labs', co: 'Meta', logo: P+'logos/meta-logo.png', tools: ['Unreal', 'Python', 'VR'], img: P+'work-experiences/meta/end-of-year-recap-hzos-events-tech-art-team-meta-reality-labs-google-docs.png', d: 'High-fidelity VR environments users switch between as their Quest home space.' },
+  { t: 'Material Editing System', y: 2023, k: 'Applied Intuition', co: 'Applied Intuition', logo: P+'logos/applied_intuition_inc_logo.jpeg', tools: ['Unreal', 'C++', 'React'], img: P+'work-experiences/applied%20intuition/MetaTechnicalArtistPresentation-ezgif.com-crop.gif', d: 'A full-stack tool for editing road surfaces and materials in AV simulation.' },
+  { t: 'Honey Lemon Room', y: 2022, k: 'Environment', tools: ['Unreal'], img: P+'projects/honey-lemon-room/lighted_room.png', d: 'A cozy stylized bedroom built and lit in Unreal Engine.' },
+  { t: 'Mushroom Tool', y: 2022, k: 'Procedural', tools: ['Houdini'], img: P+'projects/procedural-mushroom-tool/mushroom_still.png', d: 'Stylized mushrooms with space-colonization growth.' },
+  { t: 'Mini Minecraft', y: 2020, k: 'Engine', tools: ['C++', 'OpenGL'], img: P+'projects/mini-minecraft/minecraft-thumbnail.png', d: 'Procedural terrain, threaded chunk loading and a day/night sky.' },
+];
+
+if (location.hash) {
+  const id = location.hash.slice(1);
+  document.querySelectorAll('.concept').forEach(c => c.classList.toggle('on', c.id === id));
+  document.querySelector('.switcher').style.display = 'none';
+}
+document.querySelectorAll('.switcher button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.switcher button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.concept').forEach(c => c.classList.toggle('on', c.id === b.dataset.c));
+  window.scrollTo(0, 0);
+  window.dispatchEvent(new Event('resize'));
+});
+
+/* ---------- shared: layered landscape, posterized ---------- */
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function ridge(y0, amp, seed, w = 1440) {
+  const r = rng(seed); let d = `M0 ${y0}`; const n = 6;
+  for (let i = 1; i <= n; i++) {
+    const x = (w / n) * i, cx = x - w / n / 2;
+    d += ` Q ${cx} ${y0 - amp * (r() * 1.4 - .2)} ${x} ${y0 - amp * (r() - .5) * .6}`;
+  }
+  return d + ` V 2000 H 0 Z`;
+}
+function pines(n, yBase, h, color, seed, w = 1440) {
+  const r = rng(seed); let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * w, hh = h * (.6 + r() * .6), ww = hh * .32, y = yBase + r() * 20;
+    s += `<path d="M${x} ${y - hh} L${x + ww} ${y} L${x - ww} ${y} Z" fill="${color}"/>`;
+  }
+  return s;
+}
+function landscape(p) {
+  const bands = p.sky.map((c, i) => `<rect y="${i * (p.skyH / p.sky.length)}" width="1440" height="${p.skyH / p.sky.length + 1}" fill="${c}"/>`).join('');
+  return `${bands}
+    <circle cx="${p.sunX}" cy="${p.sunY}" r="${p.sunR}" fill="${p.sun}"/>
+    ${p.sunRing ? `<circle cx="${p.sunX}" cy="${p.sunY}" r="${p.sunR + 26}" fill="none" stroke="${p.sun}" stroke-opacity=".35" stroke-width="2"/>` : ''}
+    <path d="${ridge(p.y[0], 90, 3)}" fill="${p.hills[0]}"/>
+    <path d="${ridge(p.y[1], 80, 11)}" fill="${p.hills[1]}"/>
+    ${pines(26, p.y[2] - 6, 46, p.hills[2], 5)}
+    <path d="${ridge(p.y[2], 70, 29)}" fill="${p.hills[2]}"/>
+    ${pines(34, p.y[3] - 4, 80, p.hills[3], 9)}
+    <path d="${ridge(p.y[3], 50, 41)}" fill="${p.hills[3]}"/>
+    ${p.extra || ''}`;
+}
+
+/* ---------- 1. poster ---------- */
+document.getElementById('posterSvg').innerHTML = landscape({
+  sky: ['#fbf5ea', '#f6ecf6', '#efe2fb', '#e5d6fa', '#d9c7f6'], skyH: 470,
+  sun: '#ffd9a8', sunX: 1120, sunY: 330, sunR: 64, sunRing: true,
+  hills: ['#c4b1ee', '#9d88db', '#6e5cae', '#3e3463'], y: [450, 510, 580, 650],
+});
+document.getElementById('posterGrid').innerHTML = work.map((w, i) => `
+  <a class="pcard" href="#">
+    <div class="art"><img src="${w.img}" alt="" loading="lazy" /></div>
+    <div class="no"><span>No. ${String(i + 1).padStart(2, '0')}</span><span>${w.y}</span></div>
+    <h3>${w.t}</h3>
+    <p>${w.d}</p>
+  </a>`).join('');
+
+/* ---------- 2. planet cards ---------- */
+document.getElementById('planetGrid').innerHTML = work.map(w => `
+  <a class="tcard" href="#">
+    <div class="art"><img src="${w.img}" alt="" loading="lazy" />${w.co ? `<span class="badge"><img src="${w.logo}" alt="" />${w.co}</span>` : ''}</div>
+    <div class="body"><h3>${w.t}</h3><p>${w.d}</p><div class="tags">${w.tools.map(t => `<span>${t}</span>`).join('')}</div></div>
+  </a>`).join('');
+
+/* ---------- 3. evening ---------- */
+const ev = document.getElementById('evening');
+const dusk = {
+  sky: ['#2e2550', '#463468', '#6b4577', '#a35a78', '#e0887a', '#f6b28a'], skyH: 520,
+  sun: '#ffd9a8', sunX: 980, sunY: 470, sunR: 46,
+  hills: ['#5d4a86', '#43376a', '#2e2650', '#1b1630'], y: [470, 540, 610, 680],
+  extra: `<rect x="300" y="598" width="54" height="40" fill="#1b1630"/><path d="M292 600 L327 570 L362 600Z" fill="#1b1630"/><rect x="318" y="610" width="14" height="12" fill="#ffcf8a"/><circle cx="325" cy="616" r="22" fill="#ffcf8a" opacity=".18"/>`,
+};
+const day = {
+  sky: ['#f4eefc', '#ece3fb', '#e2d6f8', '#d6c8f3', '#cfc0ef', '#c8b8ec'], skyH: 520,
+  sun: '#fff4dc', sunX: 980, sunY: 200, sunR: 50,
+  hills: ['#bfd3b8', '#97b79a', '#6f977c', '#4d6f5c'], y: [470, 540, 610, 680],
+  extra: `<rect x="300" y="598" width="54" height="40" fill="#f6f0e7"/><path d="M292 600 L327 570 L362 600Z" fill="#b48ad8"/><rect x="318" y="610" width="14" height="12" fill="#8fb2c9"/>`,
+};
+function paintWindow() {
+  document.getElementById('windowArt').innerHTML = `<svg viewBox="0 0 1440 1220" preserveAspectRatio="xMidYMax slice">${landscape(ev.classList.contains('day') ? day : dusk)}</svg>`;
+}
+const hr = new Date().getHours();
+if (hr >= 7 && hr < 17) ev.classList.add('day');
+document.getElementById('greet').textContent = hr < 12 ? 'good morning ☀' : hr < 17 ? 'good afternoon ☀' : 'good evening ☾';
+function syncSwitch() { document.getElementById('swLabel').textContent = ev.classList.contains('day') ? 'daylight' : 'lamp on'; paintWindow(); }
+document.getElementById('lightSwitch').onclick = () => { ev.classList.toggle('day'); syncSwitch(); };
+syncSwitch();
+
+/* procedural hanging pothos */
+(function plants() {
+  const svg = document.getElementById('plants'); const r = rng(77); let s = '';
+  const vine = (x0, len, sway) => {
+    let x = x0, y = -10, d = `M${x} ${y}`;
+    for (let i = 0; i < len; i++) {
+      const nx = x + Math.sin(i * .5 + sway) * 10, ny = y + 18;
+      d += ` Q ${x + sway * 3} ${y + 9} ${nx} ${ny}`;
+      const side = i % 2 ? 1 : -1, sz = 9 + r() * 7, ang = side * (40 + r() * 30);
+      s += `<ellipse cx="${nx + side * sz * .7}" cy="${ny}" rx="${sz}" ry="${sz * .62}" transform="rotate(${ang} ${nx + side * sz * .7} ${ny})" fill="var(--leaf)" opacity="${.75 + r() * .25}"/>`;
+      x = nx; y = ny;
+    }
+    s = `<path d="${d}" stroke="var(--stem)" stroke-width="1.6" fill="none"/>` + s;
+  };
+  vine(60, 22, 0); vine(110, 14, 1.3); vine(30, 9, 2.1);
+  const W = window.innerWidth; vine(W - 70, 17, .6); vine(W - 130, 10, 2.4);
+  svg.innerHTML = `<style>#evening{--leaf:#3d5a48;--stem:#2c4236}#evening.day{--leaf:#7ea68a;--stem:#5d8069}</style>` + s;
+})();
+
+document.getElementById('eveningGrid').innerHTML = work.map(w => `
+  <a class="lcard" href="#">
+    <div class="art"><img src="${w.img}" alt="" loading="lazy" /></div>
+    <div class="body"><div class="meta">${w.y} · ${w.k}</div><h3>${w.t}</h3><p>${w.d}</p></div>
+  </a>`).join('');
+</script>
+
+<!-- ---------- 2. tiny planet (three.js) ---------- -->
+<script type="module">
+import * as THREE from 'three';
+const host = document.getElementById('planetHost');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+host.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(32, 1, .1, 100);
+cam.position.set(0, 1.6, 8.2); cam.lookAt(0, 0, 0);
+scene.add(new THREE.HemisphereLight(0xf5edff, 0x7d68b8, 1.6));
+const sun = new THREE.DirectionalLight(0xffe4c2, 2.4); sun.position.set(4, 5, 4); scene.add(sun);
+
+const world = new THREE.Group(); scene.add(world);
+const R = 1.7;
+const noise = v => Math.sin(v.x * 2.1 + Math.sin(v.z * 1.7)) * .5 + Math.sin(v.y * 2.6 + Math.cos(v.x * 1.9)) * .45 + Math.sin(v.z * 3.3 + v.y * 1.2) * .3;
+const mat = c => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .95 });
+
+// water
+world.add(new THREE.Mesh(new THREE.IcosahedronGeometry(R + .02, 4), mat(0xb9c8f2)));
+// land
+const g = new THREE.IcosahedronGeometry(R, 6), pos = g.attributes.position, cols = [], v = new THREE.Vector3();
+const sand = new THREE.Color(0xf3e2c6), grass = new THREE.Color(0xa9cfa0), hill = new THREE.Color(0x86b08a), lav = new THREE.Color(0xc6b2ee);
+for (let i = 0; i < pos.count; i++) {
+  v.fromBufferAttribute(pos, i); const h = noise(v.clone().normalize().multiplyScalar(1.6));
+  const lift = h > 0 ? h * .16 : -.08;
+  v.setLength(R + lift); pos.setXYZ(i, v.x, v.y, v.z);
+  const c = h < .08 ? sand : h < .45 ? grass : h < .7 ? hill : lav;
+  cols.push(c.r, c.g, c.b);
+}
+g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
+world.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 })));
+
+// place props on land
+const up = new THREE.Vector3(0, 1, 0);
+function place(obj, dir) {
+  const h = noise(dir.clone().multiplyScalar(1.6));
+  obj.position.copy(dir).multiplyScalar(R + h * .16 - .01);
+  obj.quaternion.setFromUnitVectors(up, dir);
+  world.add(obj);
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const randDir = () => new THREE.Vector3(rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1).normalize();
+const treeCols = [0x6f9b78, 0x5e8a6c, 0xb79cf0, 0x9b7fe0];
+for (let i = 0, n = 0; i < 400 && n < 70; i++) {
+  const d = randDir(); const h = noise(d.clone().multiplyScalar(1.6));
+  if (h < .15 || h > .7) continue; n++;
+  const t = new THREE.Group(), s = .7 + rnd() * .6;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.015, .02, .08), mat(0x7a5a48)); trunk.position.y = .04;
+  const top = new THREE.Mesh(rnd() < .5 ? new THREE.ConeGeometry(.07, .2, 6) : new THREE.IcosahedronGeometry(.075, 0), mat(treeCols[Math.floor(rnd() * 4)]));
+  top.position.y = .16; t.add(trunk, top); t.scale.setScalar(s); place(t, d);
+}
+// cottages with lit windows
+for (let i = 0, n = 0; i < 300 && n < 5; i++) {
+  const d = randDir(); const h = noise(d.clone().multiplyScalar(1.6));
+  if (h < .12 || h > .4) continue; n++;
+  const house = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.12, .1, .1), mat(0xfbf5ea)); body.position.y = .05;
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(.1, .08, 4), mat(0x8b5cf6)); roof.position.y = .14; roof.rotation.y = Math.PI / 4;
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(.03, .03), new THREE.MeshBasicMaterial({ color: 0xffcf8a })); win.position.set(0, .055, .051);
+  house.add(body, roof, win); place(house, d);
+}
+// clouds
+const clouds = new THREE.Group(); scene.add(clouds);
+for (let i = 0; i < 6; i++) {
+  const c = new THREE.Group();
+  for (let j = 0; j < 3; j++) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(.12 + rnd() * .08, 0), mat(0xffffff)); p.position.x = j * .14 - .14; p.position.y = rnd() * .05; c.add(p); }
+  const d = randDir(); c.position.copy(d.multiplyScalar(R + .55)); c.lookAt(0, 0, 0); clouds.add(c);
+}
+
+world.rotation.x = .35;
+let vy = .0025, dragging = false, lx = 0;
+host.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; host.setPointerCapture(e.pointerId); });
+host.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lx; lx = e.clientX; world.rotation.y += dx * .008; vy = dx * .0006; });
+host.addEventListener('pointerup', () => dragging = false);
+
+function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w) return; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+renderer.setAnimationLoop(() => {
+  if (!host.clientWidth) return;
+  if (!dragging) { vy += (.0025 - vy) * .02; world.rotation.y += vy; }
+  clouds.rotation.y += .0012;
+  renderer.render(scene, cam);
+});
+</script>
+</body>
+</html>
