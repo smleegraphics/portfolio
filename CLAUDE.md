@@ -56,7 +56,7 @@ npx astro check      # Run Astro type checker
 - **`src/pages/index.astro`** - Home page, built from `src/data/home.ts`
 - **`src/pages/projects/[...slug].astro`** - Individual project pages (`/projects` itself redirects to the home page)
 - **`src/pages/work-experience/`** - Job pages (`/work-experience` itself redirects to About)
-- **`src/pages/about.astro`** - About page: photo, bio, jobs, tools, drawings
+- **`src/pages/about.astro`** - About page: photo, bio, jobs, tools
 - **`src/pages/blog/`** - Blog index and dynamic post pages (not linked from the nav)
 
 ## Content Schema
