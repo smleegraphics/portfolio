@@ -1,7 +1,6 @@
 ---
 // A project or job page: title, date and tools, an optional large picture or clip (`hero` slot),
-// the write-up (default slot), then a link to the next project.
-import NextProject from './NextProject.astro';
+// then the write-up (default slot).
 import Tools from './Tools.astro';
 
 interface Props {
@@ -12,10 +11,9 @@ interface Props {
   /** Company logo, for job pages. */
   logo?: string;
   links?: { label: string; href: string }[];
-  path?: string;
 }
 
-const { title, line, when, madeWith = [], logo, links = [], path = Astro.url.pathname.replace(/\/$/, '') } = Astro.props;
+const { title, line, when, madeWith = [], logo, links = [] } = Astro.props;
 // Rendered here because a layout that passes the slot on always counts as having one.
 const hero = (await Astro.slots.render('hero'))?.trim();
 ---
@@ -44,9 +42,8 @@ const hero = (await Astro.slots.render('hero'))?.trim();
 
   {hero && <div class="column hero" set:html={hero} />}
 
-  <div class="column">
+  <div class="column body">
     <div class="write-up"><slot /></div>
-    <NextProject path={path} />
   </div>
 </article>
 
@@ -57,6 +54,7 @@ const hero = (await Astro.slots.render('hero'))?.trim();
     margin-inline: auto;
     padding-inline: 20px;
   }
+  .body { padding-bottom: 48px; }
   header {
     padding-top: 28px;
     padding-bottom: 30px;

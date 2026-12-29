@@ -41,8 +41,7 @@ npx astro check      # Run Astro type checker
 - **`src/components/Jobs.astro`** - List of jobs, on the home and About pages
 - **`src/components/WorkImage.astro`** - Home page picture with an optional clip that plays on screen or on hover
 - **`src/components/CompanyBadge.astro`** - Company logo on a home page picture, with a lock if the page needs a password
-- **`src/components/ProjectPage.astro`** - Project and job pages: title, date and tools, optional large picture or clip, write-up (its styles are here), next project
-- **`src/components/NextProject.astro`** - Link to the next project, in home page order
+- **`src/components/ProjectPage.astro`** - Project and job pages: title, date and tools, optional large picture or clip, write-up (its styles are here)
 - **`src/components/Lightbox.astro`** - Opens a clicked picture large, with arrow keys; used by project pages and the drawings
 - **`src/components/DrawingGallery.astro`** - Home page row of drawings that scrolls sideways; click one to enlarge it
 

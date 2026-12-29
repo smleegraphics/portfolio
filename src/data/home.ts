@@ -268,15 +268,6 @@ export const groups: Group[] = [
   },
 ];
 
-const cards: (Card & { locked?: boolean })[] = [...featured, ...groups.flatMap((group) => group.cards)];
-
-// The project after the page at `path`, in home page order. Skips password pages, and
-// cards that open the page we are already on. After the last one it starts over.
-export function nextCard(path: string): Card {
-  const here = cards.map(({ href }) => href).lastIndexOf(path);
-  return [...cards.slice(here + 1), ...cards].find((card) => !card.locked && card.href !== path)!;
-}
-
 export const drawings: Drawing[] = [
   { image: flowerGirl, alt: 'Digital painting of a woman surrounded by flowers' },
   { image: redHair, alt: 'Digital painting of a woman with red hair in warm light' },
