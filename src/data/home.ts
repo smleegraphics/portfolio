@@ -74,8 +74,6 @@ export interface Drawing {
 export interface Job {
   company: string;
   role: string;
-  // What the job was about, on its own line.
-  detail?: string;
   dates?: string;
   href?: string;
   logo?: string;
@@ -105,20 +103,20 @@ const internships: Job[] = [
   {
     company: 'ILMxLAB',
     role: 'Technical Artist Intern',
-    detail: 'Created VFX elements including procedural vine growth shaders and environmental effects for VR and AR productions.',
     dates: '2022',
+    logo: '/images/logos/ilm.svg',
   },
   {
     company: 'Marvel Studios',
     role: 'Production Technology Intern',
-    detail: 'Built a web application to centralize and streamline footage requests across 20+ productions.',
     dates: '2021',
+    logo: '/images/logos/marvel-studios.svg',
   },
   {
     company: 'Apple',
     role: 'GPU Tools Intern',
-    detail: 'Contributed to low-level graphics developer tools including the GPU Shader Debugger.',
     dates: '2021',
+    logo: '/images/logos/apple.svg',
   },
 ];
 
