@@ -32,7 +32,7 @@ const hero = (await Astro.slots.render('hero'))?.trim();
         {links.length > 0 && (
           <p class="links">
             {links.map(({ label, href }, i) => (
-              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} class={i === 0 ? 'rounded-[7px] bg-ink px-5 py-2.5 text-white' : 'underline-hover'}>{label}</a>
+              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} class={i === 0 ? 'button-main' : 'underline-hover'}>{label}</a>
             ))}
           </p>
         )}
@@ -169,8 +169,9 @@ const hero = (await Astro.slots.render('hero'))?.trim();
   }
   .write-up h2 + *, .write-up h3 + * { margin-top: 12px; }
   .write-up p a, .write-up li a {
+    @apply text-accent-dark;
     text-decoration: underline;
-    text-decoration-color: #a9aeb8;
+    text-decoration-color: theme('colors.accent.lighter');
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }

@@ -18,6 +18,7 @@ export default {
           lighter: '#c4b5fd',
           dark: '#7c3aed',
           darker: '#6d28d9',
+          soft: '#f1ebfe',
         },
         lavender: {
           50: '#faf5ff',

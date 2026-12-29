@@ -18,7 +18,7 @@ const links = [
           href={link.href}
           target={link.newTab ? '_blank' : undefined}
           aria-current={link.current ? 'page' : undefined}
-          class:list={['underline-hover', link.current && 'font-semibold']}
+          class:list={['underline-hover hover:text-accent-dark', link.current && 'font-semibold text-accent-dark']}
         >
           {link.label}
         </a>
