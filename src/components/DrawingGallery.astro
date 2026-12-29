@@ -1,0 +1,186 @@
+---
+// Drawings in one row that scrolls sideways. Clicking one opens it large.
+import { Image, getImage } from 'astro:assets';
+import type { Drawing } from '../data/home';
+
+interface Props {
+  title: string;
+  drawings: Drawing[];
+}
+
+const { title, drawings } = Astro.props;
+const large = await Promise.all(drawings.map(({ image }) => getImage({ src: image, width: Math.min(image.width, 1600) })));
+---
+
+<section class="gallery" id="drawings" aria-labelledby="drawings-title">
+  <div class="top">
+    <h2 id="drawings-title">{title}</h2>
+    <div class="arrows">
+      <button type="button" data-scroll="-1" aria-label="Scroll back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <button type="button" data-scroll="1" aria-label="Scroll forward">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
+  </div>
+  <ul class="row" tabindex="0" aria-label={title}>
+    {drawings.map(({ image, alt }, i) => (
+      <li>
+        <button type="button" class="open" data-large={large[i].src} aria-label={`Enlarge: ${alt}`}>
+          <Image src={image} alt={alt} height={Math.min(image.height, 900)} loading="lazy" />
+        </button>
+      </li>
+    ))}
+  </ul>
+  <dialog aria-label="Enlarged drawing">
+    <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
+    <img alt="" />
+  </dialog>
+</section>
+
+<style>
+  .gallery {
+    --edge: max(14px, calc((100vw - 1760px) / 2 + 14px));
+    padding-bottom: 64px;
+    overflow: hidden;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 0 calc(var(--edge) + 6px);
+  }
+  h2 {
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.12;
+  }
+  .arrows { display: flex; }
+  .arrows button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 7px;
+  }
+  .arrows button:hover { background: #f1f2f4; }
+  .arrows button:disabled {
+    background: none;
+    opacity: 0.25;
+  }
+  svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .row {
+    display: flex;
+    gap: 14px;
+    padding: 0 var(--edge);
+    overflow-x: auto;
+    scroll-padding: 0 var(--edge);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .row::-webkit-scrollbar { display: none; }
+  li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .open {
+    display: block;
+    cursor: zoom-in;
+  }
+  .open img {
+    width: auto;
+    max-width: none;
+    height: clamp(300px, 32vw, 460px);
+    border-radius: 8px;
+  }
+  .open:focus-visible, .row:focus-visible {
+    outline: 2px solid #6f56c9;
+    outline-offset: -2px;
+  }
+
+  dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 24px;
+    background: rgb(255 255 255 / 0.97);
+  }
+  dialog[open] {
+    display: grid;
+    place-items: center;
+  }
+  dialog img {
+    max-width: 100%;
+    max-height: calc(100dvh - 48px);
+    border-radius: 8px;
+  }
+  dialog form {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
+  dialog button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 7px;
+    background: #fff;
+  }
+</style>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('.gallery')!;
+  const row = gallery.querySelector<HTMLElement>('.row')!;
+  const arrows = [...gallery.querySelectorAll<HTMLButtonElement>('[data-scroll]')];
+  const drawings = [...gallery.querySelectorAll<HTMLButtonElement>('.open')];
+  const dialog = gallery.querySelector('dialog')!;
+  const enlarged = dialog.querySelector('img')!;
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  let shown = 0;
+
+  function updateArrows() {
+    const end = row.scrollWidth - row.clientWidth;
+    arrows[0].disabled = row.scrollLeft <= 1;
+    arrows[1].disabled = row.scrollLeft >= end - 1;
+  }
+
+  function show(index: number) {
+    shown = (index + drawings.length) % drawings.length;
+    enlarged.src = drawings[shown].dataset.large!;
+    enlarged.alt = drawings[shown].querySelector('img')!.alt;
+  }
+
+  arrows.forEach((arrow) =>
+    arrow.addEventListener('click', () => {
+      row.scrollBy({ left: Number(arrow.dataset.scroll) * row.clientWidth * 0.7, behavior });
+    }),
+  );
+  row.addEventListener('scroll', updateArrows, { passive: true });
+  new ResizeObserver(updateArrows).observe(row);
+
+  drawings.forEach((drawing, i) =>
+    drawing.addEventListener('click', () => {
+      show(i);
+      dialog.showModal();
+    }),
+  );
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(shown + 1);
+    if (e.key === 'ArrowLeft') show(shown - 1);
+  });
+</script>

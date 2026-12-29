@@ -25,7 +25,7 @@ npx astro check      # Run Astro type checker
 ### Key Files
 - **`astro.config.mjs`** - Astro configuration with Tailwind integration
 - **`tailwind.config.mjs`** - Tailwind CSS configuration with custom colors/fonts
-- **`src/data/home.ts`** - Everything the home page shows, in order: featured work, smaller projects, jobs. Pictures go in `src/assets/home/`, silent clips in `public/videos/home/`
+- **`src/data/home.ts`** - Everything the home page shows, in order: featured work, smaller projects, drawings, jobs. Pictures go in `src/assets/home/` and `src/assets/drawings/`, silent clips in `public/videos/home/`
 - **`src/data/site.ts`** - Name, tagline and links shared across pages
 - **`src/content/config.ts`** - Content collection schemas for projects, sketches, blog
 
@@ -37,12 +37,12 @@ npx astro check      # Run Astro type checker
 
 ### Components
 - **`src/components/Header.astro`** - Name and menu (Work, About, Resume)
-- **`src/components/Footer.astro`** - Footer with email and social links
+- **`src/components/Footer.astro`** - Footer with social links
 - **`src/components/Intro.astro`** - Home page header: photo, tagline, links, jobs
 - **`src/components/WorkImage.astro`** - Home page picture with an optional clip that plays on screen or on hover
 - **`src/components/ProjectCard.astro`** - Grid item for galleries
 - **`src/components/ImageGrid.astro`** - Reusable responsive grid
-- **`src/components/Lightbox.astro`** - Image modal with keyboard navigation
+- **`src/components/DrawingGallery.astro`** - Home page row of drawings that scrolls sideways; click one to enlarge it
 
 ### Layouts
 - **`src/layouts/BaseLayout.astro`** - HTML shell with meta tags, header, footer
@@ -52,7 +52,6 @@ npx astro check      # Run Astro type checker
 - **`src/pages/index.astro`** - Home page, built from `src/data/home.ts`
 - **`src/pages/projects.astro`** - Every project, newest first, plus a Sketchbook card
 - **`src/pages/projects/[...slug].astro`** - Individual project pages
-- **`src/pages/art/sketchbook.astro`** - Sketches gallery
 - **`src/pages/work-experience.astro`** (+ `work-experience/`) - Work history
 - **`src/pages/about.astro`** - About page with contact form
 - **`src/pages/blog/`** - Blog index and dynamic post pages (not linked from the nav)

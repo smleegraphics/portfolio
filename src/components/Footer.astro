@@ -1,9 +1,7 @@
 ---
 import SocialLinks from './SocialLinks.astro';
-import { site } from '../data/site';
 ---
 
-<footer class="shell flex flex-wrap items-center justify-between gap-5 pt-5 pb-16">
-  <a href={`mailto:${site.email}`} class="underline-hover">Email me</a>
-  <p class="flex gap-6"><SocialLinks /></p>
+<footer class="shell flex justify-center gap-6 pt-5 pb-16">
+  <SocialLinks />
 </footer>

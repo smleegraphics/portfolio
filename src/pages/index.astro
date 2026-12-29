@@ -1,8 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import DrawingGallery from '../components/DrawingGallery.astro';
 import Intro from '../components/Intro.astro';
+import Tools from '../components/Tools.astro';
 import WorkImage from '../components/WorkImage.astro';
-import { featured, groups } from '../data/home';
+import { drawings, featured, groups } from '../data/home';
 import { site } from '../data/site';
 ---
 
@@ -11,32 +13,43 @@ import { site } from '../data/site';
 
   <section class="featured" aria-label="Featured work">
     {featured.map((card, i) => (
-      <a href={card.href} class="card">
+      <a href={card.href} class="card described">
         <WorkImage card={card} sizes="(max-width: 800px) 100vw, (max-width: 1760px) 50vw, 880px" eager={i < 2} />
         <div class="text">
-          <h2>{card.title}</h2>
-          {card.note && <p class="note">{card.note}</p>}
-          <p class="wide">{card.summary}</p>
-          <p class="wide made-with">{card.madeWith}</p>
+          <div class="heading">
+            <h2>{card.title}</h2>
+            {card.company && <p class="company">{card.company}</p>}
+          </div>
+          <p class="summary">{card.summary}</p>
+          <Tools names={card.madeWith} />
         </div>
       </a>
     ))}
   </section>
 
   {groups.map((group) => (
-    <section class:list={['group', group.tall && 'tall']}>
+    <section class="group">
       <h2>{group.title}</h2>
       <div class="cards" style={`--columns: ${group.columns}`}>
-        {group.cards.map((card) => (
-          <a href={card.href} class="card">
-            <WorkImage card={card} sizes={`(max-width: 800px) 50vw, ${Math.ceil(100 / group.columns)}vw`} />
-            <h3>{card.title}</h3>
-            {card.madeWith && <p class="made-with">{card.madeWith}</p>}
-          </a>
-        ))}
+        {group.cards.map((card, i) => {
+          const big = group.bigFirst && i === 0;
+          const share = Math.ceil(100 / group.columns) * (big ? 2 : 1);
+          return (
+            <a href={card.href} class:list={['card', big && 'big described']}>
+              <WorkImage card={card} sizes={`(max-width: 800px) ${big ? 100 : 50}vw, ${share}vw`} />
+              <div class="text">
+                <h3>{card.title}</h3>
+                {big && card.summary && <p class="summary">{card.summary}</p>}
+                {card.madeWith && (big ? <Tools names={card.madeWith} /> : <p class="made-with">{card.madeWith.join(', ')}</p>)}
+              </div>
+            </a>
+          );
+        })}
       </div>
     </section>
   ))}
+
+  <DrawingGallery title="Drawing and painting" drawings={drawings} />
 </BaseLayout>
 
 <style>
@@ -48,29 +61,40 @@ import { site } from '../data/site';
   .featured {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 40px 14px;
+    gap: 52px 14px;
     padding-bottom: 76px;
   }
   .featured :global(.frame) { aspect-ratio: 16 / 10; }
-  .text {
-    display: grid;
-    grid-template-columns: 1fr auto;
+
+  /* Cards with a sentence or two about the project */
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 2px 20px;
-    padding: 14px 6px 0;
   }
-  .wide { grid-column: 1 / -1; }
-  .note, .made-with {
+  .described :is(h2, h3) {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+  }
+  .company {
     @apply text-muted;
     font-size: 16px;
   }
-  .card h2, .card h3 {
-    font-weight: 500;
-    line-height: 1.2;
+  .summary {
+    max-width: 36em;
+    margin-top: 7px;
+    margin-bottom: 14px;
+    color: #3d424b;
+    line-height: 1.5;
+    text-wrap: pretty;
   }
-  .card h2 {
-    font-size: 20px;
-    letter-spacing: -0.01em;
-  }
+
+  .text { padding: 11px 6px 0; }
+  .described .text { padding-top: 18px; }
+  .card :is(h2, h3) { line-height: 1.2; }
   .card:hover :is(h2, h3) {
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -87,27 +111,42 @@ import { site } from '../data/site';
   .cards {
     display: grid;
     grid-template-columns: repeat(var(--columns), 1fr);
-    gap: 30px 14px;
+    gap: 36px 14px;
   }
   .group :global(.frame) { aspect-ratio: 4 / 3; }
-  .tall :global(.frame) { aspect-ratio: 4 / 5; }
-  .card h3 {
-    padding: 11px 6px 1px;
+  .card:not(.described) h3 {
     font-size: 17px;
+    font-weight: 500;
   }
-  .group .made-with {
-    padding: 0 6px;
+  .made-with {
+    @apply text-muted;
+    font-size: 16px;
     line-height: 1.42;
+  }
+
+  /* The big card spans two rows, and its picture takes up whatever height is left. */
+  .big {
+    display: flex;
+    flex-direction: column;
+    grid-area: span 2 / span 2;
+  }
+  .big :global(.frame) {
+    flex: 1;
+    aspect-ratio: auto;
   }
 
   @media (max-width: 800px) {
     .featured {
       grid-template-columns: 1fr;
-      gap: 34px;
+      gap: 42px;
     }
-    .text { grid-template-columns: 1fr; }
     .cards { grid-template-columns: 1fr 1fr; }
-    .card h3 { font-size: 16px; }
-    .group .made-with { font-size: 15px; }
+    .big { grid-area: auto / span 2; }
+    .big :global(.frame) {
+      flex: none;
+      aspect-ratio: 16 / 10;
+    }
+    .card:not(.described) h3 { font-size: 16px; }
+    .made-with { font-size: 15px; }
   }
 </style>

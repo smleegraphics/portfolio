@@ -1,6 +1,14 @@
 // What the home page shows, in order. To add a project, add an entry here
-// and put its picture in src/assets/home/.
+// and put its picture in src/assets/home/ (or src/assets/drawings/).
 import type { ImageMetadata } from 'astro';
+import artistAtWork from '../assets/drawings/artist-at-work.jpg';
+import driver from '../assets/drawings/driver.jpg';
+import flowerGirl from '../assets/drawings/flower-girl.jpg';
+import portraitStudies from '../assets/drawings/portrait-studies.jpg';
+import redHair from '../assets/drawings/red-hair.jpg';
+import staircase from '../assets/drawings/staircase.jpg';
+import tealPortrait from '../assets/drawings/teal-portrait.jpg';
+import varsityJacket from '../assets/drawings/varsity-jacket.jpg';
 import alala from '../assets/home/alala.jpg';
 import appleTree from '../assets/home/apple-tree.jpg';
 import dwarf from '../assets/home/dwarf.jpg';
@@ -12,10 +20,6 @@ import materialEditing from '../assets/home/material-editing-system.jpg';
 import miniMinecraft from '../assets/home/mini-minecraft.jpg';
 import mushroomTool from '../assets/home/mushroom-tool.jpg';
 import neighborhood from '../assets/home/neighborhood-generator.jpg';
-import paintingDriver from '../assets/home/painting-driver.jpg';
-import paintingGirl from '../assets/home/painting-girl.jpg';
-import paintingRed from '../assets/home/painting-red.jpg';
-import pencilLibrary from '../assets/home/pencil-library.jpg';
 import readingNook from '../assets/home/reading-nook.jpg';
 import sigrid from '../assets/home/sigrid.jpg';
 import vistas from '../assets/home/switchable-vistas.jpg';
@@ -33,7 +37,8 @@ export interface Card {
   href: string;
   image: ImageMetadata;
   alt: string;
-  madeWith?: string;
+  summary?: string;
+  madeWith?: string[];
   clip?: Clip;
   // CSS object-position, for pictures whose subject is off centre.
   focus?: string;
@@ -41,15 +46,21 @@ export interface Card {
 
 export interface FeaturedCard extends Card {
   summary: string;
-  madeWith: string;
-  note?: string;
+  madeWith: string[];
+  company?: string;
 }
 
 export interface Group {
   title: string;
   cards: Card[];
   columns: 3 | 4;
-  tall?: boolean;
+  // Shows the first card twice as big, with its summary.
+  bigFirst?: boolean;
+}
+
+export interface Drawing {
+  image: ImageMetadata;
+  alt: string;
 }
 
 export interface Job {
@@ -84,8 +95,9 @@ export const featured: FeaturedCard[] = [
     href: 'https://smleegraphics.github.io/procedural-neighborhood/',
     image: neighborhood,
     alt: 'Aerial render of a generated neighborhood',
-    summary: 'Whole suburbs from a few settings and a seed.',
-    madeWith: 'Houdini, USD, Isaac Sim',
+    summary:
+      'Turns a seed and a few settings into a whole suburb, with streets, homes, trees, cars and people. Each one is a new place to train and test robots in simulation.',
+    madeWith: ['Houdini', 'USD', 'Isaac Sim'],
   },
   {
     title: 'Material Editing System',
@@ -93,9 +105,10 @@ export const featured: FeaturedCard[] = [
     image: materialEditing,
     alt: 'White car on a simulated street',
     clip: { src: '/videos/home/material-editing-system.mp4', play: 'view' },
-    summary: 'Changes road surfaces in self-driving simulation.',
-    madeWith: 'Unreal, C++, React',
-    note: 'Applied Intuition, password needed',
+    summary:
+      'Lets people change how surfaces look and reflect inside a self-driving simulator, and see it live. I designed the API, wrote the Unreal side in C++ and helped build the interface.',
+    madeWith: ['Unreal', 'C++', 'React'],
+    company: 'Applied Intuition, password needed',
   },
   {
     title: 'Wee Wonderer',
@@ -103,8 +116,9 @@ export const featured: FeaturedCard[] = [
     image: weeWonderer,
     alt: 'Small green figurine beside a toy digger on a scanned table',
     clip: { src: '/videos/home/wee-wonderer.mp4', play: 'hover' },
-    summary: 'A tiny figurine explores a scan of a real room.',
-    madeWith: 'Gaussian splats, WebGPU, three.js',
+    summary:
+      'A tiny figurine runs, jumps and climbs around a 3D scan of a real room, right in your browser. A scan has nothing solid to stand on, so I build the collision from it automatically.',
+    madeWith: ['Gaussian splats', 'WebGPU', 'three.js'],
   },
   {
     title: 'Horizon Home Switchable Vistas',
@@ -112,61 +126,35 @@ export const featured: FeaturedCard[] = [
     image: vistas,
     alt: 'Virtual home looking out on a canyon',
     clip: { src: '/videos/home/switchable-vistas.mp4', play: 'view' },
-    summary: 'VR places people can pick as their Quest home.',
-    madeWith: 'Unreal, Python, VR',
-    note: 'Meta',
+    summary:
+      'Detailed 3D places you can pick as your home inside a Quest headset. I helped take them from prototype to product, and they shipped at Meta Connect 2025.',
+    madeWith: ['Unreal', 'Python', 'VR'],
+    company: 'Meta',
   },
 ];
 
 export const groups: Group[] = [
   {
-    title: 'Procedural tools',
-    columns: 4,
-    cards: [
-      {
-        title: 'Mushroom Tool',
-        href: '/projects/procedural-mushroom-tool',
-        image: mushroomTool,
-        alt: 'Stylized mushrooms made with the tool',
-        clip: { src: '/videos/home/mushroom-tool.mp4', play: 'hover' },
-        madeWith: 'Houdini',
-        focus: '60% 50%',
-      },
-      {
-        title: 'Flower Tool',
-        href: '/projects/procedural-flower-tool',
-        image: flowerTool,
-        alt: 'Stylized flowers made with the tool',
-        madeWith: 'Houdini',
-      },
-      {
-        title: 'L-System Apple Tree',
-        href: '/projects/l-system-apple-tree',
-        image: appleTree,
-        alt: 'Procedural apple tree',
-        madeWith: 'WebGL, TypeScript',
-        focus: '50% 60%',
-      },
-      {
-        title: 'Mini Minecraft',
-        href: '/projects/mini-minecraft',
-        image: miniMinecraft,
-        alt: 'Blocky terrain with water and hills',
-        madeWith: 'C++, OpenGL',
-      },
-    ],
-  },
-  {
-    title: 'Characters and rooms',
+    title: 'Characters and environments',
     columns: 3,
+    bigFirst: true,
     cards: [
+      {
+        title: 'Honey Lemon Room',
+        href: '/projects/honey-lemon-room',
+        image: honeyLemonRoom,
+        alt: 'Cozy stylized bedroom',
+        clip: { src: '/videos/home/honey-lemon-room.mp4', play: 'view' },
+        summary: 'Honey Lemon’s bedroom from Big Hero 6, rebuilt in Unreal Engine from concept art by Dinah Kalaha.',
+        madeWith: ['Unreal', 'Maya', 'Substance Painter'],
+      },
       {
         title: 'Alala',
         href: '/projects/female-warrior',
         image: alala,
         alt: 'Portrait of Alala, a female warrior',
         clip: { src: '/videos/home/alala.mp4', play: 'hover' },
-        madeWith: 'ZBrush, Maya, Substance Painter',
+        madeWith: ['ZBrush', 'Maya', 'Substance Painter'],
         focus: '50% 25%',
       },
       {
@@ -182,43 +170,72 @@ export const groups: Group[] = [
         href: '/projects/dwarf',
         image: dwarf,
         alt: 'Stylized dwarf character',
-        madeWith: 'ZBrush, Maya, Substance Painter',
+        madeWith: ['ZBrush', 'Maya', 'Substance Painter'],
         focus: '50% 12%',
-      },
-      {
-        title: 'Honey Lemon Room',
-        href: '/projects/honey-lemon-room',
-        image: honeyLemonRoom,
-        alt: 'Cozy stylized bedroom',
-        clip: { src: '/videos/home/honey-lemon-room.mp4', play: 'hover' },
-        madeWith: 'Unreal, Maya, Substance Painter',
       },
       {
         title: 'Cozy Reading Nook',
         href: '/projects/cozy-reading-nook',
         image: readingNook,
         alt: 'Reading nook on a snowy night',
-        madeWith: 'Maya, ZBrush, Substance Painter',
+        madeWith: ['Maya', 'ZBrush', 'Substance Painter'],
       },
       {
         title: 'Frank',
         href: '/projects/cozy-reading-nook',
         image: frank,
         alt: 'Frank, the character from the reading nook',
-        madeWith: 'Maya, ZBrush, Substance Painter',
+        madeWith: ['Maya', 'ZBrush', 'Substance Painter'],
         focus: '60% 50%',
       },
     ],
   },
   {
-    title: 'Drawing and painting',
+    title: 'Procedural tools',
     columns: 4,
-    tall: true,
     cards: [
-      { title: 'Digital painting', href: '/art/sketchbook', image: paintingGirl, alt: 'Digital painting of a girl', focus: '50% 40%' },
-      { title: 'Pencil', href: '/art/sketchbook', image: pencilLibrary, alt: 'Pencil drawing of a library' },
-      { title: 'Digital painting', href: '/art/sketchbook', image: paintingRed, alt: 'Digital painting in red', focus: '50% 20%' },
-      { title: 'Digital painting', href: '/art/sketchbook', image: paintingDriver, alt: 'Digital painting of a driver', focus: '50% 30%' },
+      {
+        title: 'Mushroom Tool',
+        href: '/projects/procedural-mushroom-tool',
+        image: mushroomTool,
+        alt: 'Stylized mushrooms made with the tool',
+        clip: { src: '/videos/home/mushroom-tool.mp4', play: 'hover' },
+        madeWith: ['Houdini'],
+        focus: '60% 50%',
+      },
+      {
+        title: 'Flower Tool',
+        href: '/projects/procedural-flower-tool',
+        image: flowerTool,
+        alt: 'Stylized flowers made with the tool',
+        madeWith: ['Houdini'],
+      },
+      {
+        title: 'L-System Apple Tree',
+        href: '/projects/l-system-apple-tree',
+        image: appleTree,
+        alt: 'Procedural apple tree',
+        madeWith: ['WebGL', 'TypeScript'],
+        focus: '50% 60%',
+      },
+      {
+        title: 'Mini Minecraft',
+        href: '/projects/mini-minecraft',
+        image: miniMinecraft,
+        alt: 'Blocky terrain with water and hills',
+        madeWith: ['C++', 'OpenGL'],
+      },
     ],
   },
+];
+
+export const drawings: Drawing[] = [
+  { image: flowerGirl, alt: 'Digital painting of a woman surrounded by flowers' },
+  { image: redHair, alt: 'Digital painting of a woman with red hair in warm light' },
+  { image: staircase, alt: 'Pencil drawing of an ornate staircase and lamps' },
+  { image: driver, alt: 'Digital painting of a bearded man driving' },
+  { image: varsityJacket, alt: 'Digital painting of a man in a varsity jacket crossing a street' },
+  { image: artistAtWork, alt: 'Red chalk drawing of an artist holding a drawing board' },
+  { image: tealPortrait, alt: 'Digital portrait of a woman on a teal background' },
+  { image: portraitStudies, alt: 'Four digital portrait studies' },
 ];
