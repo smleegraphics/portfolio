@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Jobs from './Jobs.astro';
 import SocialLinks from './SocialLinks.astro';
 import portrait from '../assets/home/sam-lee.jpg';
 import { jobs } from '../data/home';
@@ -16,21 +17,7 @@ import { site } from '../data/site';
       <SocialLinks />
     </p>
   </div>
-  <ul class="jobs" aria-label="Where I’ve worked">
-    {jobs.map((job) => {
-      const Row = job.href ? 'a' : 'div';
-      return (
-        <li>
-          <Row href={job.href} class="job">
-            {job.logo && <img src={job.logo} alt="" width="32" height="32" />}
-            <b>{job.company}</b>
-            {job.dates && <span class="dates">{job.dates}</span>}
-            <span class="role">{job.role}</span>
-          </Row>
-        </li>
-      );
-    })}
-  </ul>
+  <div class="jobs"><Jobs jobs={jobs} /></div>
 </section>
 
 <style>
@@ -64,36 +51,6 @@ import { site } from '../data/site';
     text-wrap: balance;
   }
   .jobs { margin-left: clamp(14px, 3vw, 70px); }
-  li + li { @apply border-t border-line; }
-  .job {
-    display: grid;
-    grid-template-columns: 32px 1fr auto;
-    column-gap: 14px;
-    align-items: center;
-    padding: 14px 0;
-    font-size: 16px;
-    line-height: 1.35;
-  }
-  .job img {
-    grid-row: 1 / 3;
-    width: 32px;
-    height: 32px;
-    padding: 2px;
-    object-fit: contain;
-  }
-  .job b {
-    grid-area: 1 / 2;
-    font-size: 17px;
-    font-weight: 500;
-  }
-  a.job:hover b {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-  }
-  .dates { grid-area: 1 / 3; }
-  .role { grid-area: 2 / 2 / 3 / 4; }
-  .dates, .role { @apply text-muted; }
 
   @media (max-width: 1260px) {
     .intro { grid-template-columns: 200px minmax(0, 1fr); }
@@ -113,6 +70,5 @@ import { site } from '../data/site';
       margin-bottom: 18px;
     }
     .jobs { margin-top: 20px; }
-    .job { padding: 11px 0; }
   }
 </style>

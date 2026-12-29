@@ -38,6 +38,7 @@ npx astro check      # Run Astro type checker
 - **`src/components/Header.astro`** - Name and menu (Work, About, Resume); stays at the top while scrolling
 - **`src/components/Footer.astro`** - Footer with social links
 - **`src/components/Intro.astro`** - Home page header: photo, tagline, links, jobs
+- **`src/components/Jobs.astro`** - List of jobs, on the home and About pages
 - **`src/components/WorkImage.astro`** - Home page picture with an optional clip that plays on screen or on hover
 - **`src/components/CompanyBadge.astro`** - Company logo on a home page picture, with a lock if the page needs a password
 - **`src/components/ProjectPage.astro`** - Project and job pages: title, date and tools, optional large picture or clip, write-up (its styles are here), next project
@@ -54,8 +55,8 @@ npx astro check      # Run Astro type checker
 ### Pages
 - **`src/pages/index.astro`** - Home page, built from `src/data/home.ts`
 - **`src/pages/projects/[...slug].astro`** - Individual project pages (`/projects` itself redirects to the home page)
-- **`src/pages/work-experience.astro`** (+ `work-experience/`) - Work history
-- **`src/pages/about.astro`** - About page with contact form
+- **`src/pages/work-experience/`** - Job pages (`/work-experience` itself redirects to About)
+- **`src/pages/about.astro`** - About page: photo, bio, jobs, tools, drawings
 - **`src/pages/blog/`** - Blog index and dynamic post pages (not linked from the nav)
 
 ## Content Schema
