@@ -36,7 +36,7 @@ npx astro check      # Run Astro type checker
 - **`src/content/project-updates/<project-slug>/`** - Dated updates to a project, one markdown file each (`project`, `title`, `date`, optional `summary`). They list newest first under the project's write-up; the file name is the update's link anchor (`/projects/<slug>#<file-name>`)
 
 ### Components
-- **`src/components/Header.astro`** - Name and menu (Work, About, Resume)
+- **`src/components/Header.astro`** - Name and menu (Work, About, Resume); stays at the top while scrolling
 - **`src/components/Footer.astro`** - Footer with social links
 - **`src/components/Intro.astro`** - Home page header: photo, tagline, links, jobs
 - **`src/components/WorkImage.astro`** - Home page picture with an optional clip that plays on screen or on hover

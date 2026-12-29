@@ -9,17 +9,27 @@ const links = [
 ];
 ---
 
-<header class="shell flex items-center justify-between py-[22px]">
-  <a href="/" class="text-lg font-semibold">{site.name}</a>
-  <nav class="flex gap-5 sm:gap-7" aria-label="Main">
-    {links.map((link) => (
-      <a
-        href={link.href}
-        aria-current={link.current ? 'page' : undefined}
-        class:list={['underline-hover', link.current && 'font-semibold']}
-      >
-        {link.label}
-      </a>
-    ))}
-  </nav>
+<header class="sticky top-0 z-40 mb-4 border-b border-transparent bg-white transition-colors data-[scrolled]:border-line">
+  <div class="shell flex items-center justify-between py-[14px]">
+    <a href="/" class="text-lg font-semibold">{site.name}</a>
+    <nav class="flex gap-5 sm:gap-7" aria-label="Main">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          aria-current={link.current ? 'page' : undefined}
+          class:list={['underline-hover', link.current && 'font-semibold']}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  </div>
 </header>
+
+<script>
+  // A thin line separates the bar from the page once content passes under it.
+  const header = document.querySelector('header')!;
+  const update = () => header.toggleAttribute('data-scrolled', scrollY > 0);
+  addEventListener('scroll', update, { passive: true });
+  update();
+</script>
