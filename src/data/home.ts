@@ -74,6 +74,8 @@ export interface Drawing {
 export interface Job {
   company: string;
   role: string;
+  // What the job was about, on its own line.
+  detail?: string;
   dates?: string;
   href?: string;
   logo?: string;
@@ -82,7 +84,7 @@ export interface Job {
 export const meta: Company = { name: 'Meta', logo: logoMeta.src };
 export const appliedIntuition: Company = { name: 'Applied Intuition', logo: '/images/logos/applied-intuition.svg' };
 
-export const jobs: Job[] = [
+const fullTimeJobs: Job[] = [
   {
     company: meta.name,
     role: 'Senior Technical Artist, Reality Labs',
@@ -97,7 +99,34 @@ export const jobs: Job[] = [
     href: '/work-experience/applied-intuition',
     logo: appliedIntuition.logo,
   },
-  { company: 'Earlier', role: 'ILMxLAB, Marvel Studios, Apple' },
+];
+
+const internships: Job[] = [
+  {
+    company: 'ILMxLAB',
+    role: 'Technical Artist Intern',
+    detail: 'Created VFX elements including procedural vine growth shaders and environmental effects for VR and AR productions.',
+    dates: '2022',
+  },
+  {
+    company: 'Marvel Studios',
+    role: 'Production Technology Intern',
+    detail: 'Built a web application to centralize and streamline footage requests across 20+ productions.',
+    dates: '2021',
+  },
+  {
+    company: 'Apple',
+    role: 'GPU Tools Intern',
+    detail: 'Contributed to low-level graphics developer tools including the GPU Shader Debugger.',
+    dates: '2021',
+  },
+];
+
+// The About page lists every job; the home page sums the internships up in one row.
+export const allJobs: Job[] = [...fullTimeJobs, ...internships];
+export const jobs: Job[] = [
+  ...fullTimeJobs,
+  { company: 'Earlier', role: internships.map(({ company }) => company).join(', ') },
 ];
 
 export const featured: FeaturedCard[] = [

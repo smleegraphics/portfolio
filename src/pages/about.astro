@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Jobs from '../components/Jobs.astro';
 import Tools from '../components/Tools.astro';
 import photo from '../assets/about/sam-lee-balloons.jpg';
-import { jobs } from '../data/home';
+import { allJobs } from '../data/home';
 import { site } from '../data/site';
 
 const school = { company: 'University of Pennsylvania', role: 'BSE Computer Science, Digital Media Design' };
@@ -31,15 +31,14 @@ const tools = [
 
     <section>
       <h2>Where I've worked</h2>
-      <Jobs jobs={[...jobs, school]} />
+      <Jobs jobs={[...allJobs, school]} />
     </section>
 
     <section>
-      <h2>Tools I use</h2>
       <div class="tool-groups">
         {tools.map(({ title, names }) => (
           <div>
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             <Tools names={names} />
           </div>
         ))}
@@ -94,10 +93,9 @@ const tools = [
     grid-template-columns: repeat(3, 1fr);
     gap: 28px;
   }
-  h3 {
-    margin-bottom: 10px;
-    font-size: 18px;
-    font-weight: 500;
+  .tool-groups h2 {
+    margin-bottom: 12px;
+    font-size: 22px;
   }
 
   @media (max-width: 800px) {

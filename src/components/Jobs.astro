@@ -17,6 +17,7 @@ interface Props {
           <b>{job.company}</b>
           {job.dates && <span class="dates">{job.dates}</span>}
           <span class="role">{job.role}</span>
+          {job.detail && <span class="detail">{job.detail}</span>}
         </Row>
       </li>
     );
@@ -53,6 +54,10 @@ interface Props {
   }
   .dates { grid-area: 1 / 3; }
   .role { grid-area: 2 / 2 / 3 / 4; }
+  .detail {
+    grid-area: 3 / 2 / 4 / 4;
+    margin-top: 6px;
+  }
   .dates, .role { @apply text-muted; }
 
   @media (max-width: 800px) {
