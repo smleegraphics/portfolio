@@ -7,9 +7,10 @@ import LayerTree from './LayerTree.astro';
 <div class="pipeline">
   <div class="stages" role="tablist" aria-label="Pipeline stages">
     {pipeline.map(({ title }, i) => (
-      <button type="button" role="tab" id={`stage-${i}`} aria-controls={`stage-${i}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-        <span>{i + 1}</span>{title}
-      </button>
+      <span class="stage" role="presentation">
+        <button type="button" role="tab" id={`stage-${i}`} aria-controls={`stage-${i}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{title}</button>
+        {i < pipeline.length - 1 && <span class="arrow" aria-hidden="true">→</span>}
+      </span>
     ))}
   </div>
   <div class="panels">
@@ -22,83 +23,83 @@ import LayerTree from './LayerTree.astro';
           {image && <img src={media + image} alt={`${title} result`} loading="lazy" />}
           {!layers && !image && <LayerTree manifest />}
         </div>
-        <h3>{title}</h3>
-        <p>{text}</p>
+        <div>
+          <p class="count">Stage {i + 1} of {pipeline.length}</p>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </div>
       </div>
     ))}
   </div>
 </div>
 
 <style>
-  .pipeline {
-    display: grid;
-    grid-template-columns: 190px minmax(0, 1fr);
-    gap: 28px;
-    margin-top: 28px;
-  }
+  .pipeline { margin-top: 28px; }
   .stages {
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 10px 6px;
+    margin-bottom: 28px;
+  }
+  .stage {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   .stages button {
-    @apply border-line text-muted;
-    display: flex;
-    gap: 10px;
-    padding: 9px 0;
-    border-bottom-width: 1px;
+    @apply border-line text-ink;
+    padding: 7px 15px;
+    border-width: 1px;
+    border-radius: 999px;
     font-size: 16px;
     line-height: 1.4;
-    text-align: left;
     white-space: nowrap;
   }
-  .stages span {
-    width: 1.3em;
-    font-variant-numeric: tabular-nums;
-  }
-  .stages button:hover { @apply text-ink; }
-  .stages button[aria-selected='true'] {
-    @apply border-ink text-ink;
-    font-weight: 600;
+  .stages button:hover { @apply border-ink; }
+  .stages button[aria-selected='true'] { @apply border-ink bg-ink text-white; }
+  .arrow {
+    @apply text-muted;
+    font-size: 16px;
   }
   /* Every panel sits in the same cell, so the page keeps its height between stages. */
   .panels { display: grid; }
-  .panels > div { grid-area: 1 / 1; }
-  .panels > div[hidden] {
-    display: block;
-    visibility: hidden;
+  .panels > div {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+    align-content: start;
   }
+  .panels > div[hidden] { visibility: hidden; }
   .picture {
-    aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: 8px;
     background: #f1f2f4;
   }
   .picture svg,
   .picture img {
+    display: block;
     width: 100%;
-    height: 100%;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
   }
-  h3 {
-    margin-top: 18px;
-    font-size: 22px;
+  .count {
+    @apply text-muted;
+    font-size: 16px;
+  }
+  .pipeline h3 {
+    margin-top: 4px;
+    font-size: 28px;
     font-weight: 600;
   }
-  .panels p { margin-top: 6px; }
+  .pipeline h3 + p { margin-top: 8px; }
 
   @media (max-width: 800px) {
-    .pipeline {
+    .panels > div {
       grid-template-columns: minmax(0, 1fr);
       gap: 18px;
     }
-    .stages {
-      flex-direction: row;
-      gap: 20px;
-      overflow-x: auto;
-    }
-    .stages button { flex: none; }
-    .stages span { width: auto; }
   }
 </style>
 
@@ -124,9 +125,6 @@ import LayerTree from './LayerTree.astro';
       tab.tabIndex = i === index ? 0 : -1;
       panels[i].hidden = i !== index;
     });
-    // On phones the stages are a row that scrolls sideways.
-    const row = tabs[index].parentElement!;
-    row.scrollTo({ left: tabs[index].offsetLeft - row.offsetLeft - 40, behavior: 'smooth' });
     drawPlan(panels[index]).catch(console.error);
   }
 
