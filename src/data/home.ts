@@ -175,7 +175,6 @@ export const groups: Group[] = [
         image: sigrid,
         alt: 'Portrait of Sigrid, a space elf',
         clip: { src: '/videos/home/sigrid.mp4', play: 'hover' },
-        focus: '50% 20%',
         madeWith: ['ZBrush', 'Maya'],
       },
       {
