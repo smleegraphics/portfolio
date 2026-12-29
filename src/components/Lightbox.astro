@@ -1,0 +1,83 @@
+---
+// Opens a picture large. Every image inside `within` can be clicked; a [data-large]
+// button around an image says which file to show instead.
+interface Props {
+  within: string;
+}
+---
+
+<dialog class="lightbox" data-within={Astro.props.within} aria-label="Enlarged picture">
+  <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
+  <img alt="" />
+</dialog>
+
+<style>
+  dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 24px;
+    background: rgb(255 255 255 / 0.97);
+  }
+  dialog[open] {
+    display: grid;
+    place-items: center;
+  }
+  img {
+    max-width: 100%;
+    max-height: calc(100dvh - 48px);
+    border-radius: 8px;
+  }
+  form {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 7px;
+    background: #fff;
+  }
+  svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLDialogElement>('dialog.lightbox').forEach((dialog) => {
+    const enlarged = dialog.querySelector('img')!;
+    const pictures = [...document.querySelectorAll<HTMLImageElement>(`${dialog.dataset.within} img`)];
+    let shown = 0;
+
+    function show(index: number) {
+      shown = (index + pictures.length) % pictures.length;
+      const picture = pictures[shown];
+      enlarged.src = picture.closest<HTMLElement>('[data-large]')?.dataset.large ?? picture.src;
+      enlarged.alt = picture.alt;
+    }
+
+    pictures.forEach((picture, i) => {
+      picture.style.cursor = 'zoom-in';
+      (picture.closest('[data-large]') ?? picture).addEventListener('click', () => {
+        show(i);
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(shown + 1);
+      if (e.key === 'ArrowLeft') show(shown - 1);
+    });
+  });
+</script>

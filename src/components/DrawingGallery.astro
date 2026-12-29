@@ -1,6 +1,7 @@
 ---
 // Drawings in one row that scrolls sideways. Clicking one opens it large.
 import { Image, getImage } from 'astro:assets';
+import Lightbox from './Lightbox.astro';
 import type { Drawing } from '../data/home';
 
 interface Props {
@@ -33,10 +34,7 @@ const large = await Promise.all(drawings.map(({ image }) => getImage({ src: imag
       </li>
     ))}
   </ul>
-  <dialog aria-label="Enlarged drawing">
-    <form method="dialog"><button aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></form>
-    <img alt="" />
-  </dialog>
+  <Lightbox within=".row" />
 </section>
 
 <style>
@@ -107,59 +105,18 @@ const large = await Promise.all(drawings.map(({ image }) => getImage({ src: imag
     outline: 2px solid #6f56c9;
     outline-offset: -2px;
   }
-
-  dialog {
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    padding: 24px;
-    background: rgb(255 255 255 / 0.97);
-  }
-  dialog[open] {
-    display: grid;
-    place-items: center;
-  }
-  dialog img {
-    max-width: 100%;
-    max-height: calc(100dvh - 48px);
-    border-radius: 8px;
-  }
-  dialog form {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-  }
-  dialog button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 7px;
-    background: #fff;
-  }
 </style>
 
 <script>
   const gallery = document.querySelector<HTMLElement>('.gallery')!;
   const row = gallery.querySelector<HTMLElement>('.row')!;
   const arrows = [...gallery.querySelectorAll<HTMLButtonElement>('[data-scroll]')];
-  const drawings = [...gallery.querySelectorAll<HTMLButtonElement>('.open')];
-  const dialog = gallery.querySelector('dialog')!;
-  const enlarged = dialog.querySelector('img')!;
   const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  let shown = 0;
 
   function updateArrows() {
     const end = row.scrollWidth - row.clientWidth;
     arrows[0].disabled = row.scrollLeft <= 1;
     arrows[1].disabled = row.scrollLeft >= end - 1;
-  }
-
-  function show(index: number) {
-    shown = (index + drawings.length) % drawings.length;
-    enlarged.src = drawings[shown].dataset.large!;
-    enlarged.alt = drawings[shown].querySelector('img')!.alt;
   }
 
   arrows.forEach((arrow) =>
@@ -169,18 +126,4 @@ const large = await Promise.all(drawings.map(({ image }) => getImage({ src: imag
   );
   row.addEventListener('scroll', updateArrows, { passive: true });
   new ResizeObserver(updateArrows).observe(row);
-
-  drawings.forEach((drawing, i) =>
-    drawing.addEventListener('click', () => {
-      show(i);
-      dialog.showModal();
-    }),
-  );
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
-  });
-  dialog.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') show(shown + 1);
-    if (e.key === 'ArrowLeft') show(shown - 1);
-  });
 </script>

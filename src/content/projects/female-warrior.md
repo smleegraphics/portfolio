@@ -3,52 +3,21 @@ title: Alala, Female Warrior
 description: For my first ZBrush character, I wanted to create a strong heroine. I used the aesthetic of a native inspired warrior from a far away land and combined it with the armor from the Dora Milaje in Black Panther.
 date: 2021-09-01
 thumbnail: /images/art/3D%20art/female-warrior/face_shot_dual_lighting_edited.jpg
-tags:
-  - zbrush
-  - maya
-  - substance-painter
-  - character
-cardTags:
-  - zbrush
-  - maya
-  - substance-painter
+madeWith: [ZBrush, Maya, Substance Painter]
+heroImage: ../../assets/heroes/female-warrior.jpg
 ---
 
 For my first ZBrush character, I wanted to create a strong heroine. I used the aesthetic of a native inspired warrior from a far away land and combined it with the armor from the Dora Milaje in Black Panther. I sculpted the figure in ZBrush and hand painted all of the textures in Substance Painter.
 
-<div class="mt-12"></div>
+<figure><video data-play="view" src="/media/female-warrior/47-alala-turntable.mp4" poster="/media/female-warrior/47-alala-turntable.jpg" muted loop playsinline controls preload="none"></video></figure>
 
-<video autoplay muted loop playsinline controls class="w-full rounded-lg">
-  <source src="/images/art/3D%20art/female-warrior/47%20-%20alala_turntable_edited.mp4" type="video/mp4">
-</video>
-
-<div class="mt-16"></div>
-
-<div class="not-prose">
-  <div class="overflow-hidden rounded-lg flex items-center justify-center">
-    <img src="/images/art/3D%20art/female-warrior/face_shot_dual_lighting%20copy.png" alt="Face close-up" class="w-full h-auto object-contain" />
-  </div>
-</div>
-
-<div class="mt-16"></div>
+<figure><img src="/media/female-warrior/face-shot-dual-lighting-copy.webp" alt="Face close-up" loading="lazy" /></figure>
 
 ## Original Concept Art
 
-<div class="grid grid-cols-2 gap-2 not-prose mt-6">
-  <div>
-    <div class="h-[32rem] overflow-hidden rounded-lg flex items-center justify-center">
-      <img src="/images/art/3D%20art/female-warrior/IMG_1263.PNG" alt="Reference" class="w-full h-full object-contain" />
-    </div>
-  </div>
-  <div>
-    <div class="h-[32rem] overflow-hidden rounded-lg flex items-center justify-center">
-      <img src="/images/art/3D%20art/female-warrior/IMG_1265.PNG" alt="Reference" class="w-full h-full object-contain" />
-    </div>
-  </div>
+<div class="grid-2 whole">
+<figure><img src="/media/female-warrior/img-1263.webp" alt="Reference" loading="lazy" /></figure>
+<figure><img src="/media/female-warrior/img-1265.webp" alt="Reference" loading="lazy" /></figure>
 </div>
 
-<div class="not-prose mt-4">
-  <div class="h-96 overflow-hidden rounded-lg flex items-center justify-center">
-    <img src="/images/art/3D%20art/female-warrior/IMG_1264.PNG" alt="Reference" class="w-full h-full object-contain" />
-  </div>
-</div>
+<figure><img src="/media/female-warrior/img-1264.webp" alt="Reference" loading="lazy" /></figure>

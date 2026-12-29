@@ -103,7 +103,7 @@ export const jobs: Job[] = [
 export const featured: FeaturedCard[] = [
   {
     title: 'Neighborhood Generator',
-    href: 'https://smleegraphics.github.io/procedural-neighborhood/',
+    href: '/projects/neighborhood-generator',
     image: neighborhood,
     alt: 'Aerial render of a generated neighborhood',
     summary:
@@ -176,6 +176,7 @@ export const groups: Group[] = [
         alt: 'Portrait of Sigrid, a space elf',
         clip: { src: '/videos/home/sigrid.mp4', play: 'hover' },
         focus: '50% 20%',
+        madeWith: ['ZBrush', 'Maya'],
       },
       {
         title: 'Dwarf',
@@ -240,6 +241,21 @@ export const groups: Group[] = [
     ],
   },
 ];
+
+const cards: (Card & { locked?: boolean })[] = [...featured, ...groups.flatMap((group) => group.cards)];
+
+export function cardFor(path: string): Card {
+  const card = cards.find(({ href }) => href === path);
+  if (!card) throw new Error(`No home page card links to ${path}`);
+  return card;
+}
+
+// The project after the page at `path`, in home page order. Skips password pages, and
+// cards that open the page we are already on. After the last one it starts over.
+export function nextCard(path: string): Card {
+  const here = cards.map(({ href }) => href).lastIndexOf(path);
+  return [...cards.slice(here + 1), ...cards].find((card) => !card.locked && card.href !== path)!;
+}
 
 export const drawings: Drawing[] = [
   { image: flowerGirl, alt: 'Digital painting of a woman surrounded by flowers' },

@@ -22,23 +22,19 @@ const rendered = await Promise.all(
 ---
 
 {rendered.length > 0 && (
-  <section class="mt-16 not-prose">
-    <h2 class="text-2xl font-semibold text-gray-900 dark:text-gray-100 mb-6">Updates</h2>
-    <ol class="space-y-10 border-l-2 border-accent/20 pl-6">
-      {rendered.map(({ update, anchor, Content }) => (
-        <li id={anchor}>
-          <a href={`#${anchor}`} class="text-sm text-gray-500 dark:text-gray-400 hover:text-accent transition-colors">
+  <>
+    <h2>Updates</h2>
+    {rendered.map(({ update, anchor, Content }) => (
+      <section id={anchor} class="write-up">
+        <h3>{update.data.title}</h3>
+        <p>
+          <a href={`#${anchor}`}>
             <time datetime={update.data.date.toISOString()}>{formatDate(update.data.date)}</time>
           </a>
-          <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mt-1 mb-3">{update.data.title}</h3>
-          {update.data.summary && (
-            <p class="text-gray-600 dark:text-gray-400 mb-4">{update.data.summary}</p>
-          )}
-          <div class="prose dark:prose-invert max-w-none text-gray-700 dark:text-gray-300">
-            <Content />
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
+        </p>
+        {update.data.summary && <p>{update.data.summary}</p>}
+        <Content />
+      </section>
+    ))}
+  </>
 )}
