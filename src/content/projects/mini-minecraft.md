@@ -6,7 +6,6 @@ thumbnail: /images/projects/mini-minecraft/minecraft-thumbnail.png
 tags:
   - opengl
   - cpp
-featured: true
 ---
 
 

@@ -7,7 +7,6 @@ tags:
   - houdini
   - vex
   - python
-featured: true
 ---
 
 I have always wanted to create an art-directable procedural tool in Houdini, and had been fascinated by naturally occurring fractal structures such as flowers! In this project, I created a procedural tool that generates a wide variety of flowers and gives the user the power to tweak anything as small as the amount of bend on the left side of a petal to something as broad as the curve input for the stem of the flower itself.

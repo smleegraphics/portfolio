@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '@vercel/analytics/astro';
+import { site } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 
 const {
   title,
-  description = 'Sam Lee\'s creative portfolio showcasing 3D modeling, sketches, and code projects.',
+  description = site.tagline,
   image = '/images/og-default.jpg'
 } = Astro.props;
 
@@ -40,30 +41,18 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={new URL(image, Astro.site)} />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalURL} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(image, Astro.site)} />
 
-    <!-- Fonts - Inter for body, Nunito for headings -->
+    <!-- Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     <meta name="generator" content={Astro.generator} />
-
-    <!-- Dark mode script - runs before page renders to prevent flash -->
-    <script is:inline>
-      (function() {
-        const stored = localStorage.getItem('theme');
-        if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      })();
-    </script>
 
     <!-- Umami analytics (city-level location); only counts visits on the live domains -->
     <script
@@ -74,7 +63,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       data-domains="samanthamlee.com,portfolio-mu-blond-58.vercel.app"
     ></script>
   </head>
-  <body class="min-h-screen flex flex-col bg-white dark:bg-gray-950 transition-colors duration-300">
+  <body class="min-h-screen flex flex-col bg-white">
     <Header />
     <main class="flex-1">
       <slot />

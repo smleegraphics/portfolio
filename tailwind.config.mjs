@@ -5,10 +5,13 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Instrument Sans', 'system-ui', 'sans-serif'],
+        display: ['Instrument Sans', 'system-ui', 'sans-serif'],
       },
       colors: {
+        ink: '#17191d',
+        muted: '#5d626c',
+        line: '#dfe1e5',
         accent: {
           DEFAULT: '#8b5cf6',
           light: '#a78bfa',

@@ -13,7 +13,6 @@ cardTags:
   - unreal
   - maya
   - substance-painter
-featured: true
 ---
 
 This project is a 3D recreation of Honey Lemon’s bedroom from Big Hero 6, inspired by artist Dinah Kalaha. I built the environment in Unreal Engine and created props in Maya, with materials textured in Substance Painter. 

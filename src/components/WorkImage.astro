@@ -1,0 +1,105 @@
+---
+// A project picture that fills its frame, with an optional silent clip on top.
+import { Image } from 'astro:assets';
+import type { Card } from '../data/home';
+
+interface Props {
+  card: Card;
+  sizes: string;
+  eager?: boolean;
+}
+
+const { card, sizes, eager = false } = Astro.props;
+const { image, clip } = card;
+const widths = [400, 700, 1000, 1400, 2000].filter((w) => w < image.width).concat(Math.min(image.width, 2400));
+---
+
+<div class="frame">
+  <Image
+    src={image}
+    alt={card.alt}
+    widths={widths}
+    sizes={sizes}
+    loading={eager ? 'eager' : 'lazy'}
+    style={card.focus && `object-position: ${card.focus}`}
+  />
+  {clip && (
+    <video src={clip.src} data-play={clip.play} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />
+  )}
+  <slot />
+</div>
+
+<style>
+  .frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .frame > :global(img),
+  video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  video {
+    opacity: 0;
+    transition: opacity 0.45s;
+  }
+  video:global(.playing) { opacity: 1; }
+</style>
+
+<script>
+  const canHover = matchMedia('(hover: hover)').matches;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FADE_MS = 450; // matches the opacity transition above
+
+  const wanted = new WeakSet<HTMLVideoElement>();
+
+  function play(video: HTMLVideoElement) {
+    wanted.add(video);
+    video
+      .play()
+      .then(() => wanted.has(video) && video.classList.add('playing'))
+      .catch(() => {}); // autoplay refused: the still picture stays
+  }
+
+  function pause(video: HTMLVideoElement) {
+    wanted.delete(video);
+    video.pause();
+  }
+
+  // Fade back to the still, then start from the beginning next time.
+  function reset(video: HTMLVideoElement) {
+    pause(video);
+    video.classList.remove('playing');
+    setTimeout(() => {
+      if (!wanted.has(video)) video.currentTime = 0;
+    }, FADE_MS);
+  }
+
+  if (!reducedMotion) {
+    const onScreen = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const video = target as HTMLVideoElement;
+          isIntersecting ? play(video) : pause(video);
+        }
+      },
+      { threshold: 0.35 },
+    );
+
+    document.querySelectorAll<HTMLVideoElement>('video[data-play]').forEach((video) => {
+      const link = video.closest('a');
+      if (video.dataset.play === 'view' || !canHover || !link) {
+        onScreen.observe(video);
+        return;
+      }
+      link.addEventListener('pointerenter', () => play(video));
+      link.addEventListener('pointerleave', () => reset(video));
+      link.addEventListener('focus', () => play(video));
+      link.addEventListener('blur', () => reset(video));
+    });
+  }
+</script>

@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import SocialLinks from './SocialLinks.astro';
+import portrait from '../assets/home/sam-lee.jpg';
+import { jobs } from '../data/home';
+import { site } from '../data/site';
+---
+
+<section class="intro shell">
+  <Image class="portrait" src={portrait} alt="Sam Lee" widths={[264, 400, 640]} sizes="(max-width: 800px) 132px, 236px" loading="eager" />
+  <div>
+    <h1>{site.name}</h1>
+    <p class="tagline">{site.tagline}</p>
+    <p class="flex items-center gap-6">
+      <a href={site.resume} class="rounded-[7px] bg-ink px-5 py-2.5 text-white">Resume</a>
+      <SocialLinks />
+    </p>
+  </div>
+  <ul class="jobs" aria-label="Where I’ve worked">
+    {jobs.map((job) => {
+      const Row = job.href ? 'a' : 'div';
+      return (
+        <li>
+          <Row href={job.href} class="job">
+            {job.logo && <img src={job.logo} alt="" width="32" height="32" />}
+            <b>{job.company}</b>
+            {job.dates && <span class="dates">{job.dates}</span>}
+            <span class="role">{job.role}</span>
+          </Row>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: 236px max-content minmax(330px, 1fr);
+    column-gap: 38px;
+    align-items: center;
+    padding-top: 20px;
+    padding-bottom: 44px;
+  }
+  .portrait {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  h1 {
+    margin: 0 0 14px -0.04em;
+    font-size: clamp(46px, 5.4vw, 80px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .tagline {
+    max-width: 19.8em;
+    margin-bottom: 22px;
+    font-size: clamp(21px, 2vw, 30px);
+    line-height: 1.28;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .jobs { margin-left: clamp(14px, 3vw, 70px); }
+  li + li { @apply border-t border-line; }
+  .job {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    column-gap: 14px;
+    align-items: center;
+    padding: 14px 0;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .job img {
+    grid-row: 1 / 3;
+    width: 32px;
+    height: 32px;
+    padding: 2px;
+    object-fit: contain;
+  }
+  .job b {
+    grid-area: 1 / 2;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  a.job:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+  .dates { grid-area: 1 / 3; }
+  .role { grid-area: 2 / 2 / 3 / 4; }
+  .dates, .role { @apply text-muted; }
+
+  @media (max-width: 1260px) {
+    .intro { grid-template-columns: 200px minmax(0, 1fr); }
+    .jobs {
+      grid-column: 1 / -1;
+      margin: 26px 0 0;
+    }
+  }
+  @media (max-width: 800px) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 8px;
+      padding-bottom: 30px;
+    }
+    .portrait {
+      width: 132px;
+      margin-bottom: 18px;
+    }
+    .jobs { margin-top: 20px; }
+    .job { padding: 11px 0; }
+  }
+</style>
