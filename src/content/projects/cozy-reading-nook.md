@@ -19,12 +19,11 @@ In my first character and environment model, I took inspiration from my favorite
 
 ## Frank Character Model
 
-<div class="grid-2">
+<div class="grid-3">
 <figure><img src="/media/cozy-reading-nook/front-still-render.webp" width="1800" height="1013" alt="Frank full body" loading="lazy" /></figure>
 <figure><img src="/media/cozy-reading-nook/screen-shot-2019-11-29-at-2-27-12-pm.webp" width="756" height="830" alt="Frank head wireframe" loading="lazy" /></figure>
-</div>
-
 <figure><img src="/media/cozy-reading-nook/profile-render.webp" width="1339" height="1080" alt="Frank face closeup" loading="lazy" /></figure>
+</div>
 
 ## Concept Art
 
