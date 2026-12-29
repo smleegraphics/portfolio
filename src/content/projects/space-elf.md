@@ -7,7 +7,6 @@ tags:
   - zbrush
   - maya
   - character
-featured: false
 ---
 
 Sigrid is a stylized space elf character design exploring fantasy character creation with a sci-fi twist. The project focused on costume design, expressive facial features, and cohesive character storytelling through form and silhouette.

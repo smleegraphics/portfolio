@@ -6,7 +6,6 @@ thumbnail: /images/projects/l-system-apple-tree/tree_thumbnail.png
 tags:
   - webgl
   - typescript
-featured: false
 ---
 
 I created a procedural apple tree generator based on L-Systems with the base grammar of `F = F[-F]F[+F]` and slowly introduced increasing elements of variation such as leaves, apples, and pseudo-random branch rotations. It was both fascinating and challenging to try to mimic organic structures using math and algorithms.

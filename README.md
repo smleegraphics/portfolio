@@ -53,6 +53,5 @@ images:
   - /images/image2.jpg
 tags:
   - 3d
-featured: false
 ---
 ```

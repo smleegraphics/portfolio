@@ -7,7 +7,6 @@ tags:
   - houdini
   - vex
   - python
-featured: false
 ---
 
 Building on my experience with the procedural flower tool, I wanted to explore more complex organic structures. Mushrooms presented an interesting challenge—combining geometric construction of caps, gills, and stems with a biologically-inspired growth algorithm. This tool generates fully art-directable mushrooms and uses space colonization to simulate realistic growth patterns.

@@ -12,7 +12,6 @@ const projectSchema = z
     tags: z.array(z.string()).default([]),
     // The labels the card shows, picked from `tags`. Needed once there are more tags than fit.
     cardTags: z.array(z.string()).max(CARD_TAG_LIMIT).optional(),
-    featured: z.boolean().default(false),
   })
   .superRefine((data, ctx) => {
     for (const tag of data.cardTags ?? []) {

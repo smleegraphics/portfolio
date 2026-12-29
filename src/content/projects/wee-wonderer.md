@@ -12,7 +12,6 @@ cardTags:
   - gaussian-splats
   - webgpu
   - three.js
-featured: true
 ---
 
 <div class="text-gray-700 dark:text-gray-300 leading-relaxed [&_p]:mb-5">

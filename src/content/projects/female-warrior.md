@@ -12,7 +12,6 @@ cardTags:
   - zbrush
   - maya
   - substance-painter
-featured: false
 ---
 
 For my first ZBrush character, I wanted to create a strong heroine. I used the aesthetic of a native inspired warrior from a far away land and combined it with the armor from the Dora Milaje in Black Panther. I sculpted the figure in ZBrush and hand painted all of the textures in Substance Painter.

@@ -90,7 +90,7 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
   </div>
 
   <script>
-    const imgs = Array.from(document.querySelectorAll('article > div img'));
+    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('article > div img'));
     let idx = 0;
 
     const lb = document.getElementById('proj-lb')!;
@@ -106,7 +106,7 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
     });
 
     function openLb() {
-      lbImg.src = (imgs[idx] as HTMLImageElement).src;
+      lbImg.src = imgs[idx].src;
       lbImg.alt = imgs[idx].alt;
       lbCounter.textContent = imgs.length > 1 ? `${idx + 1} / ${imgs.length}` : '';
       lbPrev.classList.toggle('hidden', imgs.length <= 1);

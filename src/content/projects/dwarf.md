@@ -12,7 +12,6 @@ cardTags:
   - zbrush
   - maya
   - substance-painter
-featured: false
 ---
 
 A stylized fantasy dwarf character modeled as an exercise in organic sculpting and character texturing. The project covered the full character art pipeline from high-poly sculpt to game-ready mesh with hand-crafted skin and material textures.
