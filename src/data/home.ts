@@ -107,7 +107,7 @@ export const featured: FeaturedCard[] = [
     image: neighborhood,
     alt: 'Aerial render of a generated neighborhood',
     summary:
-      'Turns a seed and a few settings into a whole suburb, with streets, homes, trees, cars and people. Each one is a new place to train and test robots in simulation.',
+      'A generator that turns a seed and a few settings into a whole suburban neighborhood, written as layered USD that opens in NVIDIA Isaac Sim, ready to produce labelled camera data.',
     madeWith: ['Houdini', 'USD', 'Isaac Sim'],
   },
   {
@@ -117,7 +117,7 @@ export const featured: FeaturedCard[] = [
     alt: 'White car on a simulated street',
     clip: { src: '/videos/home/material-editing-system.mp4', play: 'view' },
     summary:
-      'Lets people change how surfaces look and reflect inside a self-driving simulator, and see it live. I designed the API, wrote the Unreal side in C++ and helped build the interface.',
+      'Full-stack tool for customizing road surfaces and material properties in AV simulation environments.',
     madeWith: ['Unreal', 'C++', 'React'],
     company: appliedIntuition,
     locked: true,
@@ -129,7 +129,7 @@ export const featured: FeaturedCard[] = [
     alt: 'Small green figurine beside a toy digger on a scanned table',
     clip: { src: '/videos/home/wee-wonderer.mp4', play: 'hover' },
     summary:
-      'A tiny figurine runs, jumps and climbs around a 3D scan of a real room, right in your browser. A scan has nothing solid to stand on, so I build the collision from it automatically.',
+      'A cozy browser toy where a tiny figurine walks, runs, jumps and climbs around a Gaussian-splat scan of a real room, with collision built automatically from the scan.',
     madeWith: ['Gaussian splats', 'WebGPU', 'three.js'],
   },
   {
@@ -139,7 +139,7 @@ export const featured: FeaturedCard[] = [
     alt: 'Virtual home looking out on a canyon',
     clip: { src: '/videos/home/switchable-vistas.mp4', play: 'view' },
     summary:
-      'Detailed 3D places you can pick as your home inside a Quest headset. I helped take them from prototype to product, and they shipped at Meta Connect 2025.',
+      'High-fidelity VR environments that users can seamlessly switch between as their Quest home space.',
     madeWith: ['Unreal', 'Python', 'VR'],
     company: meta,
   },
@@ -157,7 +157,7 @@ export const groups: Group[] = [
         image: honeyLemonRoom,
         alt: 'Cozy stylized bedroom',
         clip: { src: '/videos/home/honey-lemon-room.mp4', play: 'view' },
-        summary: 'Honey Lemon’s bedroom from Big Hero 6, rebuilt in Unreal Engine from concept art by Dinah Kalaha.',
+        summary: 'A 3D recreation of Honey Lemon’s bedroom from Big Hero 6, inspired by artist Dinah Kalaha.',
         madeWith: ['Unreal', 'Maya', 'Substance Painter'],
       },
       {
