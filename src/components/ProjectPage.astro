@@ -32,7 +32,7 @@ const hero = (await Astro.slots.render('hero'))?.trim();
         {links.length > 0 && (
           <p class="links">
             {links.map(({ label, href }, i) => (
-              <a href={href} class={i === 0 ? 'rounded-[7px] bg-ink px-5 py-2.5 text-white' : 'underline-hover'}>{label}</a>
+              <a href={href} target={href.startsWith('http') ? '_blank' : undefined} class={i === 0 ? 'rounded-[7px] bg-ink px-5 py-2.5 text-white' : 'underline-hover'}>{label}</a>
             ))}
           </p>
         )}
