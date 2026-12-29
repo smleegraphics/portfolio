@@ -1,18 +1,16 @@
 ---
+import Tools from '../../components/Tools.astro';
+import { meta } from '../../data/home';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
-import WorkImage from '../../components/WorkImage.astro';
-import { cardFor } from '../../data/home';
-
-const card = cardFor('/work-experience/meta');
 ---
 
 <ProjectLayout
   title="Meta"
   description="Technical Artist work at Meta Reality Labs, developing tools and environments for Horizon Home."
-  facts={{ Role: 'Senior Technical Artist, Reality Labs', When: 'June 2024 – Present' }}
+  logo={meta.logo}
+  line="Senior Technical Artist, Reality Labs"
+  when="June 2024 – Present"
 >
-  <WorkImage slot="hero" card={card} sizes="100vw" eager />
-
   <p>I joined Meta as a contract Technical Artist in June 2024 and converted to a full-time employee in March 2025.
     I develop tools and workflows that power Meta's virtual reality experiences,
     working at the intersection of Unreal Engine and <a href="https://developers.meta.com/horizon/blog/studio/meta-horizon-engine-at-a-glance/">Meta Horizon Engine</a>.</p>
@@ -24,28 +22,28 @@ const card = cardFor('/work-experience/meta');
     deliver rich, immersive experiences on Quest hardware.</p>
 
   <figure>
-    <video data-play="view" muted loop src="/media/meta/dev-2025-hsr-04-enviroments-091725.mp4" poster="/media/meta/dev-2025-hsr-04-enviroments-091725.jpg" playsinline controls preload="none"></video>
+    <video data-play="view" muted loop src="/media/meta/dev-2025-hsr-04-enviroments-091725.mp4" width="1600" height="666" poster="/media/meta/dev-2025-hsr-04-enviroments-091725.jpg" playsinline controls preload="none"></video>
     <figcaption>High-fidelity environment showcase</figcaption>
   </figure>
 
   <figure>
-    <video data-play="view" muted loop src="/media/meta/dev-2025-hsr-02-home-ui-091725.mp4" poster="/media/meta/dev-2025-hsr-02-home-ui-091725.jpg" playsinline controls preload="none"></video>
+    <video data-play="view" muted loop src="/media/meta/dev-2025-hsr-02-home-ui-091725.mp4" width="1600" height="666" poster="/media/meta/dev-2025-hsr-02-home-ui-091725.jpg" playsinline controls preload="none"></video>
     <figcaption>Home UI navigation between Vista environments</figcaption>
   </figure>
 
   <figure>
-    <video data-play="view" muted loop src="/media/meta/dev-2025-hsr-03-browser-ig-091725.mp4" poster="/media/meta/dev-2025-hsr-03-browser-ig-091725.jpg" playsinline controls preload="none"></video>
+    <video data-play="view" muted loop src="/media/meta/dev-2025-hsr-03-browser-ig-091725.mp4" width="1600" height="666" poster="/media/meta/dev-2025-hsr-03-browser-ig-091725.jpg" playsinline controls preload="none"></video>
     <figcaption>Browser and instagram panels with custom shading</figcaption>
   </figure>
 
   <figure>
-    <video src="/media/meta/meta-connect-2025-opening-keynote.mp4" poster="/media/meta/meta-connect-2025-opening-keynote.jpg" playsinline controls preload="none"></video>
+    <video src="/media/meta/meta-connect-2025-opening-keynote.mp4" width="1280" height="720" poster="/media/meta/meta-connect-2025-opening-keynote.jpg" playsinline controls preload="none"></video>
     <figcaption>Mark Zuckerberg showcasing new vista environments at Meta Connect 2025</figcaption>
   </figure>
 
-  <p><strong>Made with</strong> Unreal Engine, Meta Horizon Engine, Python, C++, Light Baking, VR Development</p>
+  <Tools names={['Unreal Engine', 'Meta Horizon Engine', 'Python', 'C++', 'Light Baking', 'VR Development']} />
 
-  <figure><img src="/media/meta/end-of-year-recap-hzos-events-tech-art-team-meta-reality-labs-google-docs.webp" alt="Horizon Home environments shipped in 2024" loading="lazy" /></figure>
+  <figure><img src="/media/meta/end-of-year-recap-hzos-events-tech-art-team-meta-reality-labs-google-docs.webp" width="1600" height="1348" alt="Horizon Home environments shipped in 2024" loading="lazy" /></figure>
 
   <h3>Contributions</h3>
 

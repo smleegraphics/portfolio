@@ -1,0 +1,12 @@
+---
+// The files of one export.
+interface Props {
+  manifest?: boolean;
+}
+
+const layers = ['layout.usdc', 'homes.usdc', 'dressing.usdc', 'vegetation.usdc', 'traffic.usdc', 'pedestrians.usdc', 'security.usdc', 'environment.usda', 'surroundings.usdc'];
+const tree = ['scene.usda', ...layers.map((layer, i) => ` ${i < layers.length - 1 ? '├' : '└'}─ ${layer}`)];
+if (Astro.props.manifest) tree.push('manifest.json');
+---
+
+<pre aria-label="USD layers">{tree.join('\n')}</pre>

@@ -1,45 +1,48 @@
 ---
-// A project or job page: title and facts, a large picture or clip (`hero` slot),
+// A project or job page: title, date and tools, an optional large picture or clip (`hero` slot),
 // the write-up (default slot), then a link to the next project.
 import NextProject from './NextProject.astro';
+import Tools from './Tools.astro';
 
 interface Props {
   title: string;
   line?: string;
-  facts: Record<string, string>;
+  when: string;
+  madeWith?: string[];
+  /** Company logo, for job pages. */
+  logo?: string;
   links?: { label: string; href: string }[];
   path?: string;
 }
 
-const { title, line, facts, links = [], path = Astro.url.pathname.replace(/\/$/, '') } = Astro.props;
+const { title, line, when, madeWith = [], logo, links = [], path = Astro.url.pathname.replace(/\/$/, '') } = Astro.props;
+// Rendered here because a layout that passes the slot on always counts as having one.
+const hero = (await Astro.slots.render('hero'))?.trim();
 ---
 
 <article>
-  <header class="shell">
-    <div>
+  <header class:list={hero ? 'shell' : 'column'}>
+    <div class="title">
+      {logo && <img src={logo} alt="" width="48" height="48" />}
       <h1>{title}</h1>
-      {line && <p class="line">{line}</p>}
+      <p class="when">{when}</p>
     </div>
-    <div class="aside">
-      <dl>
-        {Object.entries(facts).map(([name, value]) => (
-          <div>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {links.length > 0 && (
-        <p class="links">
-          {links.map(({ label, href }, i) => (
-            <a href={href} class={i === 0 ? 'rounded-[7px] bg-ink px-5 py-2.5 text-white' : 'underline-hover'}>{label}</a>
-          ))}
-        </p>
-      )}
-    </div>
+    {line && <p class="line">{line}</p>}
+    {(madeWith.length > 0 || links.length > 0) && (
+      <div class="details">
+        {madeWith.length > 0 && <Tools names={madeWith} />}
+        {links.length > 0 && (
+          <p class="links">
+            {links.map(({ label, href }, i) => (
+              <a href={href} class={i === 0 ? 'rounded-[7px] bg-ink px-5 py-2.5 text-white' : 'underline-hover'}>{label}</a>
+            ))}
+          </p>
+        )}
+      </div>
+    )}
   </header>
 
-  <div class="hero"><slot name="hero" /></div>
+  {hero && <div class="hero" set:html={hero} />}
 
   <div class="column">
     <div class="write-up"><slot /></div>
@@ -49,12 +52,20 @@ const { title, line, facts, links = [], path = Astro.url.pathname.replace(/\/$/,
 
 <style>
   header {
-    display: grid;
-    grid-template-columns: 1.7fr 1fr;
-    gap: 24px 70px;
-    align-items: end;
     padding-top: 28px;
-    padding-bottom: 36px;
+    padding-bottom: 30px;
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+  }
+  .title img {
+    align-self: center;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
   }
   h1 {
     font-size: clamp(32px, 3.6vw, 52px);
@@ -63,29 +74,30 @@ const { title, line, facts, links = [], path = Astro.url.pathname.replace(/\/$/,
     line-height: 1.1;
     text-wrap: balance;
   }
+  .when {
+    @apply text-muted;
+    margin-left: auto;
+    font-size: 18px;
+  }
   .line {
-    margin-top: 12px;
+    margin-top: 10px;
     font-size: 20px;
     line-height: 1.42;
     text-wrap: pretty;
   }
-  dl {
-    display: grid;
-    gap: 6px;
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 40px;
+    margin-top: 16px;
   }
-  dl div {
-    display: grid;
-    grid-template-columns: 96px 1fr;
-    gap: 12px;
-  }
-  dt { font-weight: 500; }
-  dd { @apply text-muted; }
   .links {
     display: flex;
     flex-wrap: wrap;
     gap: 10px 24px;
     align-items: center;
-    margin-top: 18px;
   }
 
   .hero {
@@ -93,8 +105,7 @@ const { title, line, facts, links = [], path = Astro.url.pathname.replace(/\/$/,
     margin: 0 auto 56px;
     padding: 0 14px;
   }
-  .hero > :global(img),
-  .hero > :global(.frame) {
+  .hero > :global(img) {
     width: 100%;
     aspect-ratio: 2 / 1;
     border-radius: 8px;
@@ -111,20 +122,26 @@ const { title, line, facts, links = [], path = Astro.url.pathname.replace(/\/$/,
 
   .column {
     max-width: 960px;
-    margin: 0 auto;
-    padding: 0 20px;
+    margin-inline: auto;
+    padding-inline: 20px;
   }
 
   @media (max-width: 800px) {
     header {
-      grid-template-columns: 1fr;
       padding-top: 14px;
       padding-bottom: 26px;
     }
+    .when {
+      width: 100%;
+      font-size: 16px;
+    }
+    .title img {
+      width: 38px;
+      height: 38px;
+    }
     .line { font-size: 18px; }
     .hero { margin-bottom: 38px; }
-    .hero > :global(img),
-    .hero > :global(.frame) { aspect-ratio: 3 / 2; }
+    .hero > :global(img) { aspect-ratio: 3 / 2; }
   }
 </style>
 
@@ -171,7 +188,27 @@ const { title, line, facts, links = [], path = Astro.url.pathname.replace(/\/$/,
   .write-up ul { list-style: disc; }
   .write-up ol { list-style: decimal; }
   .write-up li::marker { color: #5d626c; }
-  .write-up code {
+  .write-up pre {
+    overflow-x: auto;
+    padding: 18px 20px;
+    border-radius: 8px;
+    background: #f1f2f4;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .write-up summary {
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .write-up details {
+    color: #5d626c;
+    font-size: 15px;
+  }
+  .write-up details ul {
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .write-up :not(pre) > code {
     padding: 2px 6px;
     border-radius: 5px;
     background: #f1f2f4;
@@ -205,6 +242,7 @@ const { title, line, facts, links = [], path = Astro.url.pathname.replace(/\/$/,
     aspect-ratio: 4 / 3;
     object-fit: cover;
   }
+  .write-up .widescreen :is(img, video) { aspect-ratio: 16 / 9; }
   /* Pictures that must be seen whole, such as concept art. */
   .write-up .whole img {
     aspect-ratio: 1;

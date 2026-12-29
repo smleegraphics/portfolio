@@ -8,6 +8,8 @@ export default defineConfig({
     '/art/sketchbook': '/#drawings',
     '/projects': '/',
   },
+  // Loads a component's script only on pages that show the component (the default from Astro 5).
+  experimental: { directRenderScript: true },
   // Older Safari only blurs behind the top bar with a prefixed property, which this keeps in the CSS.
   vite: { build: { cssTarget: 'safari15' } },
 });

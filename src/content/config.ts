@@ -6,6 +6,8 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       description: z.string(),
+      // Shown under the title in place of the description.
+      headline: z.string().optional(),
       date: z.date(),
       // Picture for link previews.
       thumbnail: z.string(),

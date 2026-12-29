@@ -19,7 +19,7 @@ I really wanted to draw my inspiration from life, so I studied the structure and
 
 Here is a quick summary of the algorithm used to generate the spiral of petals: For every petal in the flower, I want to calculate the petal's position by finding its polar coordinates (radius and angle). The radius is proportional to the number of petals, so that the spiral continues to grow as we increase the petals. The golden angle is added to the angle for every petal, driving the spiral's curve.
 
-<figure><img src="/media/procedural-flower-tool/spiral-points-png.webp" alt="Golden ratio spiral points diagram" loading="lazy" /></figure>
+<figure><img src="/media/procedural-flower-tool/spiral-points-png.webp" width="491" height="454" alt="Golden ratio spiral points diagram" loading="lazy" /></figure>
 
 ## Flower and Petal Parameters
 
@@ -32,6 +32,6 @@ After studying many different types of flowers, it became apparent that there is
 Here are just a couple examples of applications of my procedural flower tool:
 
 <div class="grid-2">
-<figure><img src="/media/procedural-flower-tool/active-render-0001-1.webp" alt="Procedural flower render" loading="lazy" /></figure>
-<figure><img src="/media/procedural-flower-tool/rose.webp" alt="Procedural rose render" loading="lazy" /></figure>
+<figure><img src="/media/procedural-flower-tool/active-render-0001-1.webp" width="1280" height="720" alt="Procedural flower render" loading="lazy" /></figure>
+<figure><img src="/media/procedural-flower-tool/rose.webp" width="739" height="720" alt="Procedural rose render" loading="lazy" /></figure>
 </div>

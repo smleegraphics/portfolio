@@ -1,0 +1,274 @@
+---
+// Interactive plan of the neighborhood. The controls are the generator's settings; each one
+// changes on its own from the base plan, and every choice is a plan generated ahead of time.
+const networks = [
+  { value: 'mainline', label: 'Mainline (mixed)' },
+  { value: 'postwar', label: 'Postwar (cul-de-sacs, loops)' },
+  { value: 'older', label: 'Older (grids, estates)' },
+];
+// Plan file and value shown for each slider step. No file means the base plan.
+const density = [
+  { shown: '0.5', plan: 'density-0.5' },
+  { shown: '0.8', plan: 'density-0.8' },
+  { shown: '1.0' },
+  { shown: '1.3', plan: 'density-1.3' },
+  { shown: '1.6', plan: 'density-1.6' },
+];
+const trees = [
+  { shown: '0.2 / 0', plan: 'trees-0.2-0' },
+  { shown: '0.4 / 1', plan: 'trees-0.4-1' },
+  { shown: '0.6 / 2' },
+  { shown: '0.8 / 3', plan: 'trees-0.8-3' },
+  { shown: '1.0 / 4', plan: 'trees-1.0-4' },
+];
+---
+
+<div class="plan-map">
+  <div class="controls">
+    <label>
+      <span>Street type <code>road_network</code></span>
+      <select name="network">{networks.map(({ value, label }) => <option value={value}>{label}</option>)}</select>
+    </label>
+    <label>
+      <span>Seed <code>seed</code><output>7</output></span>
+      <input type="range" name="seed" min="0" max="9" value="7" />
+    </label>
+    <label>
+      <span>Home density <code>home_density</code><output>1.0</output></span>
+      <input type="range" name="density" min="0" max="4" value="2" data-steps={JSON.stringify(density)} />
+    </label>
+    <label>
+      <span>Tree density <code>street_tree_share / yard_trees_max</code><output>0.6 / 2</output></span>
+      <input type="range" name="trees" min="0" max="4" value="2" data-steps={JSON.stringify(trees)} />
+    </label>
+  </div>
+
+  <div class="stage">
+    <svg role="group" aria-label="Plan of the neighborhood. Click a lot to see its house, yard and cameras."></svg>
+    <div class="zoom">
+      <button type="button" data-zoom="0.6" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="1.7" aria-label="Zoom out">−</button>
+      <button type="button" data-reset>Reset view</button>
+    </div>
+  </div>
+  <div class="lot-panel" aria-live="polite" hidden></div>
+
+  <div class="layers">
+    <label><input type="checkbox" name="show-trees" checked /> Trees</label>
+    <label><input type="checkbox" name="show-cameras" /> All <span class="camera-count">270</span> cameras</label>
+    <span class="legend"><i class="seen"></i>≥ 50 % of guarded area seen</span>
+    <span class="legend"><i class="missed"></i>blind spot</span>
+  </div>
+  <dl class="stats"></dl>
+  <p class="problem" role="status"></p>
+</div>
+
+<style>
+  .plan-map {
+    position: relative;
+    margin-top: 28px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 28px;
+    margin-bottom: 18px;
+  }
+  .controls label { display: grid; gap: 6px; }
+  .controls label > span { font-weight: 500; }
+  .controls code {
+    @apply text-muted;
+    padding: 0;
+    background: none;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  output {
+    float: right;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  select {
+    @apply border-line;
+    width: 100%;
+    padding: 5px 8px;
+    border-width: 1px;
+    border-radius: 7px;
+    background: #fff;
+  }
+  input { accent-color: #17191d; }
+  input[type='range'] { width: 100%; }
+
+  .stage {
+    position: relative;
+    height: min(600px, 74vh);
+    overflow: hidden;
+    border-radius: 8px;
+    background: #d3dcc2;
+    transition: opacity 0.2s;
+  }
+  .plan-map[aria-busy='true'] .stage { opacity: 0.6; }
+  svg {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  svg:global(.dragging) { cursor: grabbing; }
+  /* Zoomed in, a finger moves the map; showing the whole map, it scrolls the page. */
+  svg:global(.zoomed) { touch-action: none; }
+  .zoom {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    display: flex;
+    gap: 6px;
+  }
+  .zoom button {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: #fff;
+    font-weight: 500;
+  }
+  .zoom button:hover { background: #f1f2f4; }
+
+  .lot-panel {
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+  }
+  .lot-panel :global(h3) {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .lot-panel :global(.close) {
+    float: right;
+    width: 32px;
+    height: 32px;
+    margin: -6px -8px 0 0;
+    font-size: 22px;
+    line-height: 1;
+  }
+  .lot-panel :global(small) {
+    @apply text-muted;
+    display: block;
+    font-size: 13px;
+  }
+  .lot-panel :global(dl) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 12px;
+    margin: 12px 0;
+  }
+  .lot-panel :global(dt) { @apply text-muted; }
+  .lot-panel :global(.camera) {
+    @apply border-line;
+    padding: 9px 0;
+    border-top-width: 1px;
+  }
+  .lot-panel :global(.camera.pointed) { background: #f1f2f4; }
+  .lot-panel :global(.bar) {
+    height: 5px;
+    margin-top: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: #e6e8eb;
+  }
+  .lot-panel :global(.bar i) {
+    display: block;
+    height: 100%;
+  }
+
+  .layers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin-top: 12px;
+  }
+  .legend { @apply text-muted; }
+  .legend:first-of-type { margin-left: auto; }
+  .legend i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 2px;
+  }
+  .seen, .lot-panel :global(.bar .seen) { background: #5f8a78; }
+  .missed, .lot-panel :global(.bar .missed) { background: #cf7c50; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(6, auto);
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-top: 20px;
+  }
+  .stats :global(div) {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  .stats :global(dt) {
+    @apply text-muted;
+    max-width: 11em;
+    font-size: 14px;
+  }
+  .stats :global(dd) {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  @media (min-width: 801px) {
+    .lot-panel {
+      position: absolute;
+      right: 12px;
+      width: 290px;
+      overflow-y: auto;
+      box-shadow: 0 2px 14px rgb(0 0 0 / 0.14);
+    }
+  }
+  @media (max-width: 800px) {
+    .controls { grid-template-columns: 1fr; }
+    .controls code { display: none; }
+    .stage { height: 340px; }
+    .lot-panel {
+      @apply border-line;
+      margin-top: 12px;
+      border-width: 1px;
+    }
+    .legend:first-of-type { margin-left: 0; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+
+<style is:global>
+  .plan .road { fill: none; stroke: #77746e; stroke-linecap: round; stroke-linejoin: round; }
+  .plan .bulb { fill: #77746e; }
+  .plan .lotline { fill: rgb(255 255 255 / 0.35); stroke: #6d7a5c; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+  .plan .placement { fill: rgb(47 93 74 / 0.18); stroke: #2f5d4a; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+  .plan .drive { fill: none; stroke: rgb(47 93 74 / 0.45); stroke-width: 3.5; stroke-linecap: round; }
+  .plan .house { fill: #8b7f73; stroke: #5d544b; stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+  .plan .tree { fill: rgb(60 98 58 / 0.45); }
+  .plan .car { fill: #e9e6df; stroke: #3d3b37; stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+  .plan .car.moving { fill: #c46030; }
+  .plan .person { fill: #2f5d4a; }
+  .plan .cone { pointer-events: none; vector-effect: non-scaling-stroke; }
+  .plan .cone.seen { fill: rgb(47 93 74 / 0.32); stroke: rgb(47 93 74 / 0.9); }
+  .plan .cone.missed { fill: rgb(196 96 48 / 0.32); stroke: rgb(196 96 48 / 0.9); }
+  .plan .lot { fill: transparent; stroke: rgb(0 0 0 / 0.18); stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .plan .lot:is(:hover, :focus-visible) { fill: rgb(255 255 255 / 0.3); outline: none; }
+  .plan .lot.selected { fill: rgb(255 255 255 / 0.15); stroke: #17191d; stroke-width: 2; }
+  .plan .camera { fill: #fff; stroke: #17191d; stroke-width: 0.4; }
+  .plan .camera.pointed { fill: #17191d; }
+</style>
+
+<script>
+  import '../../scripts/neighborhood/map';
+</script>

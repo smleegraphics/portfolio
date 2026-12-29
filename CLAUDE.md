@@ -40,10 +40,12 @@ npx astro check      # Run Astro type checker
 - **`src/components/Intro.astro`** - Home page header: photo, tagline, links, jobs
 - **`src/components/WorkImage.astro`** - Home page picture with an optional clip that plays on screen or on hover
 - **`src/components/CompanyBadge.astro`** - Company logo on a home page picture, with a lock if the page needs a password
-- **`src/components/ProjectPage.astro`** - Project and job pages: title and facts, large picture or clip, write-up (its styles are here), next project
+- **`src/components/ProjectPage.astro`** - Project and job pages: title, date and tools, optional large picture or clip, write-up (its styles are here), next project
 - **`src/components/NextProject.astro`** - Link to the next project, in home page order
 - **`src/components/Lightbox.astro`** - Opens a clicked picture large, with arrow keys; used by project pages and the drawings
 - **`src/components/DrawingGallery.astro`** - Home page row of drawings that scrolls sideways; click one to enlarge it
+
+- **`src/components/neighborhood/`** (+ `src/scripts/neighborhood/`) - Interactive pipeline and map on the Neighborhood Generator page; their text and lists are in `src/data/neighborhood.ts`, and the map's plans in `public/media/neighborhood-generator/maps/` load when scrolled near
 
 ### Layouts
 - **`src/layouts/BaseLayout.astro`** - HTML shell with meta tags, header, footer
@@ -62,6 +64,7 @@ Projects use this frontmatter schema:
 ```yaml
 title: string (required)
 description: string (required) - shown under the title, unless the write-up already contains it
+headline: string (optional) - shown under the title instead of the description
 date: date (required) - shown as month and year
 thumbnail: string (required) - picture for link previews
 madeWith: string[] (required)
@@ -72,8 +75,12 @@ heroVideo: path to an mp4 in public/, with a .jpg of the same name beside it
 heroVimeo: string - Vimeo video id
 ```
 
+The write-up is the Markdown below the frontmatter. One with interactive parts is a component instead:
+`src/write-ups/<project-slug>.astro`, with only the frontmatter left in the Markdown file.
+
 In a write-up, put pictures and clips in `<figure>`, side by side in `<div class="grid-2">` or `grid-3`
-(add `whole` when pictures must not be cropped). Clips with `data-play="view"` play while on screen.
+(add `whole` when pictures must not be cropped, `widescreen` for 16:9). Clips with `data-play="view"` play while on screen.
+Give each picture and clip its `width` and `height`, so the page keeps its place while they load.
 Web-sized copies live in `public/media/<slug>/`.
 
 ## Tech Stack

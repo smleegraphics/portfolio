@@ -79,8 +79,8 @@ export interface Job {
   logo?: string;
 }
 
-const meta: Company = { name: 'Meta', logo: logoMeta.src };
-const appliedIntuition: Company = { name: 'Applied Intuition', logo: '/images/logos/applied-intuition.svg' };
+export const meta: Company = { name: 'Meta', logo: logoMeta.src };
+export const appliedIntuition: Company = { name: 'Applied Intuition', logo: '/images/logos/applied-intuition.svg' };
 
 export const jobs: Job[] = [
   {
@@ -243,12 +243,6 @@ export const groups: Group[] = [
 ];
 
 const cards: (Card & { locked?: boolean })[] = [...featured, ...groups.flatMap((group) => group.cards)];
-
-export function cardFor(path: string): Card {
-  const card = cards.find(({ href }) => href === path);
-  if (!card) throw new Error(`No home page card links to ${path}`);
-  return card;
-}
 
 // The project after the page at `path`, in home page order. Skips password pages, and
 // cards that open the page we are already on. After the last one it starts over.

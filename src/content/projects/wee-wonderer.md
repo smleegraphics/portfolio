@@ -34,7 +34,7 @@ The scan is divided into a grid of <a href="https://en.wikipedia.org/wiki/Voxel"
 
 With the density grid in place, a threshold decides which voxels are solid. In my implementation, that threshold is 35% of the median density of the voxels, so it adapts to each scan instead of being one fixed number.
 
-<figure><video data-play="view" src="/media/wee-wonderer/voxel-density.mp4" poster="/media/wee-wonderer/voxel-density.jpg" muted loop playsinline controls preload="none" aria-label="Voxels growing over the Kitchen scan, densest first"></video><figcaption>The density grid on the Kitchen scan, with the threshold sweeping down: the densest voxels become solid first. Pale blue is just over the threshold, deep blue far over it.</figcaption></figure>
+<figure><video data-play="view" src="/media/wee-wonderer/voxel-density.mp4" width="1600" height="900" poster="/media/wee-wonderer/voxel-density.jpg" muted loop playsinline controls preload="none" aria-label="Voxels growing over the Kitchen scan, densest first"></video><figcaption>The density grid on the Kitchen scan, with the threshold sweeping down: the densest voxels become solid first. Pale blue is just over the threshold, deep blue far over it.</figcaption></figure>
 
 ### Voxel Cleanup
 
@@ -47,19 +47,19 @@ Not every scan is perfect. Common issues include stray blobs floating in the air
   <li>filling holes in flat vertical surfaces like cabinet doors</li>
 </ul>
 
-<figure><video data-play="view" src="/media/wee-wonderer/voxel-cleanup.mp4" poster="/media/wee-wonderer/voxel-cleanup.jpg" muted loop playsinline controls preload="none" aria-label="Voxel cleanup on the Kitchen table: orange clumps shrink away, then purple voxels fill the holes"></video><figcaption>Cleanup on the Kitchen table, in the order the passes run: stray clumps (orange) are removed, then holes are filled (purple).</figcaption></figure>
+<figure><video data-play="view" src="/media/wee-wonderer/voxel-cleanup.mp4" width="1600" height="900" poster="/media/wee-wonderer/voxel-cleanup.jpg" muted loop playsinline controls preload="none" aria-label="Voxel cleanup on the Kitchen table: orange clumps shrink away, then purple voxels fill the holes"></video><figcaption>Cleanup on the Kitchen table, in the order the passes run: stray clumps (orange) are removed, then holes are filled (purple).</figcaption></figure>
 
 ### Mesh Generation
 
 I use <a href="https://0fps.net/2012/07/12/smooth-voxel-terrain-part-2/">Surface Nets</a> to build the mesh from the voxel grid. Surface Nets places one vertex inside each voxel cell the surface passes through, where the density crosses the threshold along the cell’s edges, and joins neighboring vertices into faces. The result is a smooth mesh that follows the splats much more closely than the voxels’ blocky faces would. I then run a <a href="https://graphics.stanford.edu/courses/cs468-01-fall/Papers/taubin-smoothing.pdf">Taubin smoothing</a> pass (a kind of smoothing that doesn’t shrink the mesh) so no trace of the blocky voxel shape remains.
 
-<figure><img src="/media/wee-wonderer/mesh-wireframe.webp" alt="The collision mesh drawn as a green wireframe over the bulldozer and table in the Kitchen scan" loading="lazy" /><figcaption>The finished collision mesh, drawn as a wireframe over the scan.</figcaption></figure>
+<figure><img src="/media/wee-wonderer/mesh-wireframe.webp" width="1600" height="900" alt="The collision mesh drawn as a green wireframe over the bulldozer and table in the Kitchen scan" loading="lazy" /><figcaption>The finished collision mesh, drawn as a wireframe over the scan.</figcaption></figure>
 
 ### Bounding Volume Hierarchy (BVH) Lookup
 
 Every frame, the game checks the collision mesh to see whether the figurine is bumping into something, whether there’s a wall ahead to climb, where the ground is, and so on. The mesh has tens of thousands of triangles, sometimes over a hundred thousand, so checking every one of them each time would be far too slow. Instead, I use <a href="https://github.com/gkjohnson/three-mesh-bvh">three-mesh-bvh</a> to build a <a href="https://en.wikipedia.org/wiki/Bounding_volume_hierarchy">bounding volume hierarchy</a> (BVH) for each room. A BVH is a tree of boxes: each box holds two smaller boxes, all the way down to small boxes of about ten triangles each. A check starts at the biggest box and only goes into the boxes it actually touches, so it skips most of the room and only tests the few triangles near the figurine.
 
-<figure><img src="/images/projects/wee-wonderer/bvh-diagram.svg" alt="Diagram: a top-down room of triangles inside nested boxes, and the same boxes as a tree. A check near the figurine opens one branch and tests 18 of 140 triangles." loading="lazy" /><figcaption>A check near the figurine only opens the boxes it touches, so it skips most of the room.</figcaption></figure>
+<figure><img src="/images/projects/wee-wonderer/bvh-diagram.svg" width="1200" height="600" alt="Diagram: a top-down room of triangles inside nested boxes, and the same boxes as a tree. A check near the figurine opens one branch and tests 18 of 140 triangles." loading="lazy" /><figcaption>A check near the figurine only opens the boxes it touches, so it skips most of the room.</figcaption></figure>
 
 I also use the BVH when a room loads to build a map of walkable areas, by casting rays straight down to find every floor, tabletop and shelf with enough room above it to stand.
 
