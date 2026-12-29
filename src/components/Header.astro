@@ -9,7 +9,7 @@ const links = [
 ];
 ---
 
-<header class="sticky top-0 z-40 mb-4 border-b border-transparent bg-white/70 backdrop-blur-xl backdrop-saturate-[1.8] transition-colors data-[scrolled]:border-black/10">
+<header class="sticky top-0 z-40 mb-4">
   <div class="shell flex items-center justify-between py-[14px]">
     <a href="/" class="text-lg font-semibold">{site.name}</a>
     <nav class="flex gap-5 sm:gap-7" aria-label="Main">
@@ -27,9 +27,44 @@ const links = [
 </header>
 
 <script>
-  // A thin line separates the bar from the page once content passes under it.
+  // The glass gets its edge and shadow once content passes under it.
   const header = document.querySelector('header')!;
   const update = () => header.toggleAttribute('data-scrolled', scrollY > 0);
   addEventListener('scroll', update, { passive: true });
   update();
 </script>
+
+<style>
+  /* Glass: the page shows through blurred and richer in color, with light
+     catching the top and a clear polished edge along the bottom. The two layers
+     are pseudo-elements because a blur can't see past a blurred parent. */
+  header::before,
+  header::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+  header::before {
+    inset: 0;
+    /* At least 52% white, so the menu is readable over dark pictures. */
+    background: linear-gradient(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.52) 40%);
+    backdrop-filter: blur(20px) saturate(2) brightness(1.08);
+    transition: box-shadow 0.25s;
+  }
+  header::after {
+    inset: auto 0 0;
+    height: 2px;
+    background: rgb(255 255 255 / 0.45);
+    backdrop-filter: blur(1px) brightness(1.15);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  header[data-scrolled]::before {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 1px 0 rgb(0 0 0 / 0.08),
+      0 8px 24px -10px rgb(0 0 0 / 0.22);
+  }
+  header[data-scrolled]::after { opacity: 1; }
+</style>
