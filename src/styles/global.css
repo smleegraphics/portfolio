@@ -46,6 +46,11 @@
     @apply hover:underline decoration-1 underline-offset-[5px];
   }
 
+  /* The main action on a page: Resume, Play it, Unlock */
+  .button-main {
+    @apply rounded-[7px] bg-accent-soft px-5 py-2.5 font-medium text-accent-darker transition-colors hover:bg-lavender-200;
+  }
+
   .link {
     @apply text-accent hover:text-accent-dark transition-colors relative;
   }
