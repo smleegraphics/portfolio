@@ -16,7 +16,7 @@ const links = [
 ---
 
 {links.map((link) => (
-  <a href={link.href} aria-label={link.name} title={link.name}>
+  <a href={link.href} target="_blank" aria-label={link.name} title={link.name}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d={link.icon} /></svg>
   </a>
 ))}

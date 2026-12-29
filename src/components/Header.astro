@@ -5,7 +5,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const links = [
   { href: '/', label: 'Work', current: path === '/' },
   { href: '/about', label: 'About', current: path === '/about' },
-  { href: site.resume, label: 'Resume', current: false },
+  { href: site.resume, label: 'Resume', current: false, newTab: true },
 ];
 ---
 
@@ -16,6 +16,7 @@ const links = [
       {links.map((link) => (
         <a
           href={link.href}
+          target={link.newTab ? '_blank' : undefined}
           aria-current={link.current ? 'page' : undefined}
           class:list={['underline-hover', link.current && 'font-semibold']}
         >

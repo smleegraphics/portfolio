@@ -82,7 +82,7 @@ export interface Job {
 export const meta: Company = { name: 'Meta', logo: logoMeta.src };
 export const appliedIntuition: Company = { name: 'Applied Intuition', logo: '/images/logos/applied-intuition.svg' };
 
-export const jobs: Job[] = [
+const fullTimeJobs: Job[] = [
   {
     company: meta.name,
     role: 'Senior Technical Artist, Reality Labs',
@@ -97,7 +97,34 @@ export const jobs: Job[] = [
     href: '/work-experience/applied-intuition',
     logo: appliedIntuition.logo,
   },
-  { company: 'Earlier', role: 'ILMxLAB, Marvel Studios, Apple' },
+];
+
+const internships: Job[] = [
+  {
+    company: 'ILMxLAB',
+    role: 'Technical Artist Intern',
+    dates: '2022',
+    logo: '/images/logos/ilm.svg',
+  },
+  {
+    company: 'Marvel Studios',
+    role: 'Production Technology Intern',
+    dates: '2021',
+    logo: '/images/logos/marvel-studios.svg',
+  },
+  {
+    company: 'Apple',
+    role: 'GPU Tools Intern',
+    dates: '2021',
+    logo: '/images/logos/apple.svg',
+  },
+];
+
+// The About page lists every job; the home page sums the internships up in one row.
+export const allJobs: Job[] = [...fullTimeJobs, ...internships];
+export const jobs: Job[] = [
+  ...fullTimeJobs,
+  { company: 'Earlier', role: internships.map(({ company }) => company).join(', ') },
 ];
 
 export const featured: FeaturedCard[] = [
@@ -240,15 +267,6 @@ export const groups: Group[] = [
     ],
   },
 ];
-
-const cards: (Card & { locked?: boolean })[] = [...featured, ...groups.flatMap((group) => group.cards)];
-
-// The project after the page at `path`, in home page order. Skips password pages, and
-// cards that open the page we are already on. After the last one it starts over.
-export function nextCard(path: string): Card {
-  const here = cards.map(({ href }) => href).lastIndexOf(path);
-  return [...cards.slice(here + 1), ...cards].find((card) => !card.locked && card.href !== path)!;
-}
 
 export const drawings: Drawing[] = [
   { image: flowerGirl, alt: 'Digital painting of a woman surrounded by flowers' },

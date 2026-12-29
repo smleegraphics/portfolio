@@ -7,6 +7,7 @@ export default defineConfig({
   redirects: {
     '/art/sketchbook': '/#drawings',
     '/projects': '/',
+    '/work-experience': '/about',
   },
   // Loads a component's script only on pages that show the component (the default from Astro 5).
   experimental: { directRenderScript: true },

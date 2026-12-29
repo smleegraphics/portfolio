@@ -2,38 +2,12 @@
 import LayerTree from '../components/neighborhood/LayerTree.astro';
 import Pipeline from '../components/neighborhood/Pipeline.astro';
 import PlanMap from '../components/neighborhood/PlanMap.astro';
-import { agentClips, assets, cameraClips, media, next, presets, sources } from '../data/neighborhood';
+import { agentClips, assets, cameraClips, media, presets, sources } from '../data/neighborhood';
 
 const ccby = 'https://creativecommons.org/licenses/by/4.0/';
-const generate = `./scripts/setup.sh
-HYTHON=/Applications/Houdini/Houdini20.5.684/Frameworks/Houdini.framework/Versions/Current/Resources/bin/hython
-$HYTHON -m neighborhood_houdini generate --seed 7 -o out/seed7
-$HYTHON -m neighborhood_houdini generate --preset postwar_culdesacs_dusk -o out/dusk
-$HYTHON -m neighborhood_houdini generate --set home_density=1.3 -o out/dense`;
-const check = `PYTHONPATH=python .venv/bin/python -m neighborhood.usd_checks out/seed7
-PYTHONPATH=python .venv/bin/python -m scene_agent chat \\
-    --config agent/topologies/mac_remote_isaac.toml --scene seed7`;
-const output = `out/seed7/
-  scene.usda          Z-up, meters, 60 fps, /World
-  layout.usdc         roads, curbs, sidewalks
-  homes.usdc          houses
-  dressing.usdc       yards, walls, fences, props
-  vegetation.usdc     trees, each labeled, sharing a few models
-  traffic.usdc        parked and driving cars
-  pedestrians.usdc    people
-  security.usdc       3 cameras per home
-  environment.usda    sun, sky, night lights
-  surroundings.usdc   past the map edge
-  manifest.json       settings, seed, every lot`;
-const repo = `python/neighborhood/          plan logic, USD authoring, checks
-python/neighborhood_houdini/  HDA glue, headless generate
-houdini/otls/                 the NBHD HDAs
-presets/                      saved settings
-tests/                        pytest, incl. Houdini end-to-end
-docs/                         PLAN, RESEARCH, HURDLES`;
 ---
 
-<p>I built a generator that turns a seed and a few settings into a whole suburban neighborhood: streets, houses, yards, trees, cars, people and security cameras, written as layered USD that opens in NVIDIA Isaac Sim, ready to produce labelled camera data. Robots and camera AI need many varied, realistic scenes to train and test on; every new seed is another one. The look is my hometown, Bryn Mawr, Pennsylvania: stone colonials, Tudors, curving roads and big old trees.</p>
+<p>I built a generator that turns a seed and a few settings into a whole suburban neighborhood: streets, houses, yards, trees, cars, people and security cameras, written as layered USD that opens in NVIDIA Isaac Sim, ready to produce labelled camera data. The look is my hometown, Bryn Mawr, Pennsylvania: stone colonials, Tudors, curving roads and big old trees.</p>
 
 <figure><img src={`${media}karma.webp`} width="1920" height="1080" alt="Karma render of seed 7 from 150 m up at golden hour: 49 of its 90 houses, curving streets, yards and pools, and the woods past the map edge." loading="lazy" /><figcaption>Karma in Houdini</figcaption></figure>
 
@@ -167,27 +141,6 @@ docs/                         PLAN, RESEARCH, HURDLES`;
 
 <p>The full stories are in <a href="https://github.com/smleegraphics/procedural-neighborhood/blob/main/docs/HURDLES.md"><code>docs/HURDLES.md</code></a>.</p>
 
-<h2 id="next">What's next</h2>
-{next.map(({ title, items }) => (
-  <>
-    <h3>{title}</h3>
-    <ul>{items.map((item) => <li><strong>{item.title}.</strong> {item.text}</li>)}</ul>
-  </>
-))}
-
-<h2 id="run">Run it</h2>
-<h3>Generate</h3>
-<div class="command"><pre><code>{generate}</code></pre></div>
-<p>Or open <code>houdini/neighborhood.hiplc</code>, change settings on any NBHD node and press <strong>Write USD</strong>. You get the same files.</p>
-<h3>Check and talk to it</h3>
-<div class="command"><pre><code>{check}</code></pre></div>
-<p>Needs Isaac Sim on a GPU machine and an Anthropic API key (see the README).</p>
-<h3>What you get</h3>
-<pre>{output}</pre>
-<h3>Repo</h3>
-<p><a href="https://github.com/smleegraphics/procedural-neighborhood">github.com/smleegraphics/procedural-neighborhood</a></p>
-<pre>{repo}</pre>
-
 <h2 id="built">How I built it</h2>
 <p>I designed the system, set the look and made the calls, and Claude Code agents did much of the building. One session acted as coordinator: it kept the plan and a board of work streams, and handed each piece to an agent working in its own git worktree and branch, so several could work at once without stepping on each other. A Houdini MCP let the agents drive a live Houdini session: build nodes, cook them and look at the viewport. Isaac Sim doesn't run on my Mac, so I rented an NVIDIA L4 on Brev for the Isaac checks and tried each feature there before building it for real. The guard rails were tests: plain-Python plan checks, USD checks on every export, Houdini end-to-end tests, and a 300-plan sweep before any change to streets or lots merges. Changes came in as pull requests, and nothing merged without my okay.</p>
 
@@ -245,20 +198,6 @@ docs/                         PLAN, RESEARCH, HURDLES`;
   .hurdle p { margin-top: 10px; }
   .hurdle details { margin-top: 12px; }
 
-  .command {
-    position: relative;
-    margin-top: 12px;
-  }
-  .command :global(button) {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    padding: 3px 12px;
-    border-radius: 6px;
-    background: #fff;
-    font-size: 14px;
-  }
-
   @media (max-width: 800px) {
     .assets, .hurdle { grid-template-columns: 1fr; }
     .hurdle:nth-of-type(even) figure { order: 0; }
@@ -268,18 +207,3 @@ docs/                         PLAN, RESEARCH, HURDLES`;
     }
   }
 </style>
-
-<script>
-  document.querySelectorAll<HTMLElement>('.command').forEach((command) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = 'Copy';
-    button.setAttribute('aria-label', 'Copy these commands');
-    button.addEventListener('click', async () => {
-      const copied = await navigator.clipboard.writeText(command.querySelector('code')!.textContent!).then(() => true, () => false);
-      button.textContent = copied ? 'Copied' : 'Press ⌘C';
-      setTimeout(() => (button.textContent = 'Copy'), 1500);
-    });
-    command.append(button);
-  });
-</script>
