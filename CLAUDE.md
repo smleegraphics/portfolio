@@ -40,6 +40,7 @@ npx astro check      # Run Astro type checker
 - **`src/components/Footer.astro`** - Footer with social links
 - **`src/components/Intro.astro`** - Home page header: photo, tagline, links, jobs
 - **`src/components/WorkImage.astro`** - Home page picture with an optional clip that plays on screen or on hover
+- **`src/components/CompanyBadge.astro`** - Company logo on a home page picture, with a lock if the page needs a password
 - **`src/components/ProjectCard.astro`** - Grid item for galleries
 - **`src/components/ImageGrid.astro`** - Reusable responsive grid
 - **`src/components/DrawingGallery.astro`** - Home page row of drawings that scrolls sideways; click one to enlarge it

@@ -1,0 +1,58 @@
+---
+// Company logo for the corner of a project picture, with a lock if the page needs a password.
+import type { Company } from '../data/home';
+
+interface Props {
+  company: Company;
+  locked?: boolean;
+}
+
+const { company, locked = false } = Astro.props;
+---
+
+<span class="badge">
+  <img src={company.logo} alt={`Made at ${company.name}`} width="26" height="26" />
+  {locked && (
+    <svg viewBox="0 0 24 24" role="img" aria-label="Password needed">
+      <title>Password needed</title>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  )}
+</span>
+
+<style>
+  .badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 44px;
+    padding: 0 9px;
+    border-radius: 8px;
+    background: #fff;
+  }
+  img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+  }
+  svg {
+    @apply text-muted;
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  @media (max-width: 800px) {
+    .badge {
+      top: 10px;
+      left: 10px;
+    }
+  }
+</style>

@@ -26,6 +26,7 @@ const widths = [400, 700, 1000, 1400, 2000].filter((w) => w < image.width).conca
   {clip && (
     <video src={clip.src} data-play={clip.play} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />
   )}
+  <slot />
 </div>
 
 <style>
@@ -34,7 +35,7 @@ const widths = [400, 700, 1000, 1400, 2000].filter((w) => w < image.width).conca
     overflow: hidden;
     border-radius: 8px;
   }
-  .frame :global(img),
+  .frame > :global(img),
   video {
     position: absolute;
     inset: 0;

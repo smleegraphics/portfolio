@@ -25,6 +25,11 @@ import sigrid from '../assets/home/sigrid.jpg';
 import vistas from '../assets/home/switchable-vistas.jpg';
 import weeWonderer from '../assets/home/wee-wonderer.jpg';
 
+export interface Company {
+  name: string;
+  logo: string;
+}
+
 export interface Clip {
   src: string;
   // 'view' plays while the clip is on screen; 'hover' waits for the pointer
@@ -47,7 +52,10 @@ export interface Card {
 export interface FeaturedCard extends Card {
   summary: string;
   madeWith: string[];
-  company?: string;
+  // Puts the company's logo on the picture.
+  company?: Company;
+  // Shows a lock: the page asks for a password.
+  locked?: boolean;
 }
 
 export interface Group {
@@ -71,20 +79,23 @@ export interface Job {
   logo?: string;
 }
 
+const meta: Company = { name: 'Meta', logo: logoMeta.src };
+const appliedIntuition: Company = { name: 'Applied Intuition', logo: '/images/logos/applied-intuition.svg' };
+
 export const jobs: Job[] = [
   {
-    company: 'Meta',
+    company: meta.name,
     role: 'Senior Technical Artist, Reality Labs',
     dates: '2024 to now',
     href: '/work-experience/meta',
-    logo: logoMeta.src,
+    logo: meta.logo,
   },
   {
-    company: 'Applied Intuition',
+    company: appliedIntuition.name,
     role: 'Technical Artist',
     dates: '2023 to 2024',
     href: '/work-experience/applied-intuition',
-    logo: '/images/logos/applied-intuition.svg',
+    logo: appliedIntuition.logo,
   },
   { company: 'Earlier', role: 'ILMxLAB, Marvel Studios, Apple' },
 ];
@@ -108,7 +119,8 @@ export const featured: FeaturedCard[] = [
     summary:
       'Lets people change how surfaces look and reflect inside a self-driving simulator, and see it live. I designed the API, wrote the Unreal side in C++ and helped build the interface.',
     madeWith: ['Unreal', 'C++', 'React'],
-    company: 'Applied Intuition, password needed',
+    company: appliedIntuition,
+    locked: true,
   },
   {
     title: 'Wee Wonderer',
@@ -129,7 +141,7 @@ export const featured: FeaturedCard[] = [
     summary:
       'Detailed 3D places you can pick as your home inside a Quest headset. I helped take them from prototype to product, and they shipped at Meta Connect 2025.',
     madeWith: ['Unreal', 'Python', 'VR'],
-    company: 'Meta',
+    company: meta,
   },
 ];
 
