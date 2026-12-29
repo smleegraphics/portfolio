@@ -40,7 +40,7 @@ import { site } from '../data/site';
               <div class="text">
                 <h3>{card.title}</h3>
                 {big && card.summary && <p class="summary">{card.summary}</p>}
-                {card.madeWith && (big ? <Tools names={card.madeWith} /> : <p class="made-with">{card.madeWith.join(', ')}</p>)}
+                {card.madeWith && <Tools names={card.madeWith} />}
               </div>
             </a>
           );
@@ -99,27 +99,27 @@ import { site } from '../data/site';
   .cards {
     display: grid;
     grid-template-columns: repeat(var(--columns), 1fr);
-    gap: 36px 14px;
+    column-gap: 14px;
   }
+  /* Each card takes a picture row and a text row, so pictures line up across the group. */
+  .cards .card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+  }
+  .cards .text { padding-bottom: 36px; }
+  .group { padding-bottom: 28px; }
   .group :global(.frame) { aspect-ratio: 4 / 3; }
   .card:not(.described) h3 {
     font-size: 17px;
     font-weight: 500;
-  }
-  .made-with {
-    @apply text-muted;
-    font-size: 16px;
-    line-height: 1.42;
+    margin-bottom: 8px;
   }
 
-  /* The big card spans two rows, and its picture takes up whatever height is left. */
-  .big {
-    display: flex;
-    flex-direction: column;
-    grid-area: span 2 / span 2;
-  }
+  /* The big card is as tall as two others: its picture ends level with the second one's. */
+  .cards .big { grid-area: span 4 / span 2; }
   .big :global(.frame) {
-    flex: 1;
+    grid-row: span 3;
     aspect-ratio: auto;
   }
 
@@ -129,12 +129,11 @@ import { site } from '../data/site';
       gap: 42px;
     }
     .cards { grid-template-columns: 1fr 1fr; }
-    .big { grid-area: auto / span 2; }
+    .cards .big { grid-area: span 2 / span 2; }
     .big :global(.frame) {
-      flex: none;
+      grid-row: auto;
       aspect-ratio: 16 / 10;
     }
     .card:not(.described) h3 { font-size: 16px; }
-    .made-with { font-size: 15px; }
   }
 </style>

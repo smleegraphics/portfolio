@@ -32,7 +32,6 @@ src/
 ├── components/     # Reusable Astro components
 ├── content/        # Markdown content collections
 │   ├── projects/   # 3D and code projects
-│   ├── sketches/   # Sketchbook entries
 │   └── blog/       # Blog posts
 ├── layouts/        # Page layouts
 └── pages/          # Site pages
@@ -40,18 +39,4 @@ src/
 
 ## Adding Content
 
-Create a new `.md` file in the appropriate `src/content/` folder with this frontmatter:
-
-```yaml
----
-title: Project Title
-description: Brief description
-date: 2024-01-01
-thumbnail: /images/thumbnail.jpg
-images:
-  - /images/image1.jpg
-  - /images/image2.jpg
-tags:
-  - 3d
----
-```
+Create a new `.md` file in `src/content/projects/`. The frontmatter fields and how to place pictures are described under "Content Schema" in `CLAUDE.md`. To show the project on the home page, add a card in `src/data/home.ts`.

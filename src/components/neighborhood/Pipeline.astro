@@ -1,0 +1,143 @@
+---
+// The chain of HDAs: pick a stage to see what it does and the plan after it ran.
+import { media, pipeline } from '../../data/neighborhood';
+import LayerTree from './LayerTree.astro';
+---
+
+<div class="pipeline">
+  <div class="stages" role="tablist" aria-label="Pipeline stages">
+    {pipeline.map(({ title }, i) => (
+      <span class="stage" role="presentation">
+        <button type="button" role="tab" id={`stage-${i}`} aria-controls={`stage-${i}-panel`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{title}</button>
+        {i < pipeline.length - 1 && <span class="arrow" aria-hidden="true">→</span>}
+      </span>
+    ))}
+  </div>
+  <div class="panels">
+    {pipeline.map(({ title, text, layers, view, image }, i) => (
+      <div role="tabpanel" id={`stage-${i}-panel`} aria-labelledby={`stage-${i}`} hidden={i > 0}>
+        <div class="picture">
+          {layers && (
+            <svg role="img" aria-label={`Plan of seed 7 after ${title}`} data-layers={layers.join(' ')} viewBox={view && [view[0], -(view[1] + view[3]), view[2], view[3]].join(' ')} preserveAspectRatio="xMidYMid slice" />
+          )}
+          {image && <img src={media + image} alt={`${title} result`} loading="lazy" />}
+          {!layers && !image && <LayerTree manifest />}
+        </div>
+        <div>
+          <p class="count">Stage {i + 1} of {pipeline.length}</p>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .pipeline { margin-top: 28px; }
+  .stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 6px;
+    margin-bottom: 28px;
+  }
+  .stage {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stages button {
+    @apply border-line text-ink;
+    padding: 7px 15px;
+    border-width: 1px;
+    border-radius: 999px;
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .stages button:hover { @apply border-ink; }
+  .stages button[aria-selected='true'] { @apply border-ink bg-ink text-white; }
+  .arrow {
+    @apply text-muted;
+    font-size: 16px;
+  }
+  /* Every panel sits in the same cell, so the page keeps its height between stages. */
+  .panels { display: grid; }
+  .panels > div {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+    align-content: start;
+  }
+  .panels > div[hidden] { visibility: hidden; }
+  .picture {
+    overflow: hidden;
+    border-radius: 8px;
+    background: #f1f2f4;
+  }
+  .picture svg,
+  .picture img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .count {
+    @apply text-muted;
+    font-size: 16px;
+  }
+  .pipeline h3 {
+    margin-top: 4px;
+    font-size: 28px;
+    font-weight: 600;
+  }
+  .pipeline h3 + p { margin-top: 8px; }
+
+  @media (max-width: 800px) {
+    .panels > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
+</style>
+
+<script>
+  import { BASE_PLAN, draw, loadPlan, whenNear, type Layer } from '../../scripts/neighborhood/plan';
+
+  const pipeline = document.querySelector<HTMLElement>('.pipeline')!;
+  const tabs = [...pipeline.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const panels = [...pipeline.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+
+  async function drawPlan(panel: HTMLElement) {
+    const svg = panel.querySelector<SVGSVGElement>('svg[data-layers]');
+    if (!svg || svg.childElementCount) return;
+    const plan = await loadPlan(BASE_PLAN);
+    const { w, d } = plan.map;
+    if (!svg.hasAttribute('viewBox')) svg.setAttribute('viewBox', `${-w / 2} ${-d / 2} ${w} ${d}`);
+    draw(svg, plan, svg.dataset.layers!.split(' ') as Layer[]);
+  }
+
+  function show(index: number) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+    drawPlan(panels[index]).catch(console.error);
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => show(i));
+    tab.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = (i + step + tabs.length) % tabs.length;
+      show(next);
+      tabs[next].focus();
+    });
+  });
+  whenNear(pipeline, () => drawPlan(panels[0]).catch(console.error));
+</script>

@@ -1,7 +1,9 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 import ProjectUpdates from '../../components/ProjectUpdates.astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -16,19 +18,38 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { Content } = await project.render();
+const { title, description, headline, date, thumbnail, madeWith, links, heroImage, heroVideo, heroVimeo } = project.data;
+// Write-ups with interactive parts are components in src/write-ups/, named after the project.
+const components = import.meta.glob<{ default: AstroComponentFactory }>('../../write-ups/*.astro', { eager: true });
+const Content = components[`../../write-ups/${project.slug}.astro`]?.default ?? (await project.render()).Content;
 
 const updates = (await getCollection('project-updates', (update) => update.data.project.slug === project.slug))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+// frontmatter dates are midnight UTC
+const when = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(date);
 ---
 
 <ProjectLayout
-  title={project.data.title}
-  description={project.data.description}
-  date={project.data.date}
-  thumbnail={project.data.thumbnail}
-  tags={project.data.tags}
+  title={title}
+  line={headline ?? (project.body.includes(description) ? undefined : description)}
+  description={description}
+  image={thumbnail}
+  when={when}
+  madeWith={madeWith}
+  links={links}
 >
+  <Fragment slot="hero">
+    {heroImage && <Image src={heroImage} alt={title} widths={[800, 1400, heroImage.width]} sizes="100vw" loading="eager" />}
+    {heroVideo && (
+      <video data-play="view" src={heroVideo} poster={heroVideo.replace('.mp4', '.jpg')} muted loop playsinline controls preload="none" aria-label={title} />
+    )}
+    {heroVimeo && (
+      <div class="embed">
+        <iframe src={`https://player.vimeo.com/video/${heroVimeo}?autoplay=1&loop=1&muted=1&badge=0&autopause=0`} title={title} allow="autoplay; fullscreen; picture-in-picture" />
+      </div>
+    )}
+  </Fragment>
   <Content />
   <ProjectUpdates updates={updates} />
 </ProjectLayout>

@@ -1,0 +1,285 @@
+---
+import LayerTree from '../components/neighborhood/LayerTree.astro';
+import Pipeline from '../components/neighborhood/Pipeline.astro';
+import PlanMap from '../components/neighborhood/PlanMap.astro';
+import { agentClips, assets, cameraClips, media, next, presets, sources } from '../data/neighborhood';
+
+const ccby = 'https://creativecommons.org/licenses/by/4.0/';
+const generate = `./scripts/setup.sh
+HYTHON=/Applications/Houdini/Houdini20.5.684/Frameworks/Houdini.framework/Versions/Current/Resources/bin/hython
+$HYTHON -m neighborhood_houdini generate --seed 7 -o out/seed7
+$HYTHON -m neighborhood_houdini generate --preset postwar_culdesacs_dusk -o out/dusk
+$HYTHON -m neighborhood_houdini generate --set home_density=1.3 -o out/dense`;
+const check = `PYTHONPATH=python .venv/bin/python -m neighborhood.usd_checks out/seed7
+PYTHONPATH=python .venv/bin/python -m scene_agent chat \\
+    --config agent/topologies/mac_remote_isaac.toml --scene seed7`;
+const output = `out/seed7/
+  scene.usda          Z-up, meters, 60 fps, /World
+  layout.usdc         roads, curbs, sidewalks
+  homes.usdc          houses
+  dressing.usdc       yards, walls, fences, props
+  vegetation.usdc     trees, each labeled, sharing a few models
+  traffic.usdc        parked and driving cars
+  pedestrians.usdc    people
+  security.usdc       3 cameras per home
+  environment.usda    sun, sky, night lights
+  surroundings.usdc   past the map edge
+  manifest.json       settings, seed, every lot`;
+const repo = `python/neighborhood/          plan logic, USD authoring, checks
+python/neighborhood_houdini/  HDA glue, headless generate
+houdini/otls/                 the NBHD HDAs
+presets/                      saved settings
+tests/                        pytest, incl. Houdini end-to-end
+docs/                         PLAN, RESEARCH, HURDLES`;
+---
+
+<p>I built a generator that turns a seed and a few settings into a whole suburban neighborhood: streets, houses, yards, trees, cars, people and security cameras, written as layered USD that opens in NVIDIA Isaac Sim, ready to produce labelled camera data. Robots and camera AI need many varied, realistic scenes to train and test on; every new seed is another one. The look is my hometown, Bryn Mawr, Pennsylvania: stone colonials, Tudors, curving roads and big old trees.</p>
+
+<figure><img src={`${media}karma.webp`} width="1920" height="1080" alt="Karma render of seed 7 from 150 m up at golden hour: 49 of its 90 houses, curving streets, yards and pools, and the woods past the map edge." loading="lazy" /><figcaption>Karma in Houdini</figcaption></figure>
+
+<h2 id="how">How it works</h2>
+<p>The whole thing is one chain of HDAs. Each one makes its decisions in plain Python that I can test without Houdini, then builds the geometry with ordinary Houdini nodes. You can run the chain in the Houdini UI or headless from the command line, and both write the same USD. Two runs with the same seed write byte-identical files, and a test checks it.</p>
+<ol>
+  <li><strong>Plan.</strong> Plain Python decides where the lines, shapes and numbers go. It's unit-tested and deterministic.</li>
+  <li><strong>Build.</strong> Houdini nodes inside each HDA turn those decisions into geometry you can watch in the viewport.</li>
+  <li><strong>Write.</strong> The USD Export HDA writes <code>scene.usda</code>, one layer per concern, and a <code>manifest.json</code>.</li>
+  <li><strong>Check.</strong> Plain Python opens the result with <code>pxr</code> and checks the axes, units, fps, cameras and lights.</li>
+</ol>
+
+<h2 id="pipeline">Pipeline</h2>
+<p>There are 11 HDAs in the chain. Each one calls a Python stage that says exactly which settings it reads, so when you change a setting, only the stages that read it run again. Click a stage to see what it does.</p>
+<Pipeline />
+<p>Every stage gets its own settings and its own seed, and builds on whatever the stages before it made.</p>
+
+<h2 id="map">The neighborhood, from above</h2>
+<p>Zoom in, drag to pan, and click a lot to see its 3 security cameras, with view cones aimed at what each one guards. The controls are the generator's real settings, and each one changes on its own, starting from seed 7.</p>
+<PlanMap />
+
+<h2 id="agent">Scene agent</h2>
+<p>You can ask for changes in plain words. One Claude agent drives both the generator and a running Isaac Sim scene, so it picks the settings, then either generates with Houdini or changes the scene live. A live change rewrites one layer and doesn't need Houdini.</p>
+<div class="grid-2 widescreen">
+  {agentClips.map(({ prompt, tool, clip, alt }) => (
+    <figure>
+      <video data-play="view" src={`${media}${clip}.mp4`} poster={`${media}${clip}.jpg`} muted loop playsinline controls preload="none" aria-label={alt} />
+      <figcaption><q>{prompt}</q><code>{tool}</code></figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2 id="security">Security cameras</h2>
+<p>Every home has 3 cameras, at the front door, the drive and the back, and in Isaac Sim each one is a sensor. Next to the picture, it can output a class for every pixel, a 3D box around every road user and the distance to every pixel, all lined up frame by frame while the cars and people move. The scene has labels on nearly every object, plus colliders.</p>
+<figure>
+  <video data-play="view" src={`${media}sensor-panel.mp4`} width="1920" height="1080" poster={`${media}sensor-panel.jpg`} muted loop playsinline controls preload="none" aria-label="One security camera, four outputs in a 2x2 grid, cars and walkers moving: camera picture, class of every pixel, a 3D box per road user, depth" />
+  <figcaption>One security camera, 4 outputs, every frame.</figcaption>
+</figure>
+<div class="grid-3 widescreen">
+  {cameraClips.map(({ caption, clip, alt }) => (
+    <figure>
+      <video data-play="view" src={`${media}${clip}.mp4`} poster={`${media}${clip}.jpg`} muted loop playsinline controls preload="none" aria-label={alt} />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2 id="presets">Presets</h2>
+<p>12 presets. Each one is a saved seed and a set of settings, and you can generate one with <code>generate --preset NAME</code>. Here are 9 of them.</p>
+<div class="grid-3 widescreen">
+  {presets.map(({ title, text, image }) => (
+    <figure>
+      <img src={media + image} alt={`Preset ${title}: ${text}`} loading="lazy" />
+      <figcaption><strong>{title}</strong>{text}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<h2 id="assets">Assets</h2>
+<p>What the generator picks from. The counts come from the asset libraries and the code; each card says where the models came from.</p>
+<div class="assets">
+  {assets.map(({ id, title, text, source, alt, credits }) => (
+    <section class={id}>
+      <figure><img src={`${media}${id}.webp`} alt={alt} loading="lazy" /></figure>
+      <div>
+        <h3>{title}</h3>
+        <p>{text}</p>
+        <p class="source">{source}</p>
+        {credits.length > 0 && (
+          <details>
+            <summary>Credits</summary>
+            <ul>
+              {credits.map((credit) => (
+                <li><a href={credit.url}>{credit.text}</a>{credit.url?.includes('sketchfab') && <> (<a href={ccby}>CC BY 4.0</a>)</>}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    </section>
+  ))}
+</div>
+
+<h2 id="hurdles">The main hurdles</h2>
+
+<section class="hurdle">
+  <figure><img src={`${media}preview.webp`} width="1100" height="688" alt="Seed 7 in Preview mode in the Houdini viewport: road ribbons, house boxes and simple tree stand-ins." loading="lazy" /><figcaption>Seed 7 in Preview mode: road ribbons, house boxes and tree stand-ins.</figcaption></figure>
+  <div>
+    <h3>Making Houdini feel procedural again</h3>
+    <p>Early on, every change rebuilt the whole neighborhood, so a new seed took 14–17 seconds, mostly in yards, trees and traffic. Making each step faster wouldn't have fixed that, so I stopped building what you don't need while you're shaping streets and lots. Each heavy node now has a Preview mode with stand-ins that updates in <strong>under a second</strong> after a seed change, and a Cook Full Build button builds the real thing when you want it.</p>
+  </div>
+</section>
+
+<section class="hurdle">
+  <figure><LayerTree /><figcaption>The layers of one export, stacked by scene.usda.</figcaption></figure>
+  <div>
+    <h3>A scene in layers, so parts can be swapped</h3>
+    <p>I split the USD by concern instead of writing one big file. Streets, homes, trees, traffic, cameras, the environment etc. each get their own layer, <strong>9</strong> in all, stacked by one small scene file. So you can drop the surroundings for a robot test, relight without touching the geometry, or swap the car models in one place.</p>
+  </div>
+</section>
+
+<section class="hurdle">
+  <figure><img src={`${media}clip-dusk.jpg`} width="1600" height="900" alt="A street at dusk in the running Isaac Sim scene, after the agent changed the time of day." loading="lazy" /><figcaption>The agent moved this running Isaac scene to dusk, with no Houdini.</figcaption></figure>
+  <div>
+    <h3>Deciding what's tuned in Houdini and what's live in Isaac</h3>
+    <p>Some settings change the shape of the world and need Houdini; others only change how it looks, and I think those should update in seconds in a running sim. I made that split explicit: <strong>8 of 85</strong> settings are live, and each one rewrites only its own layer. The agent reads the same list, so it knows which changes it can make on the spot and which need a rebuild.</p>
+  </div>
+</section>
+
+<section class="hurdle">
+  <figure><img src={`${media}curbs.webp`} width="1400" height="358" alt="The same Isaac intersection before and after the fix: on the left the curbs bulge into the road, on the right they follow the corner." loading="lazy" /><figcaption>Isaac before (left) and after (right) the export split the curb faces into convex pieces.</figcaption></figure>
+  <div>
+    <h3>Karma and Isaac don't see the same file the same way</h3>
+    <p>USD is supposed to be portable, but my first Isaac render had a sun about <strong>15,000×</strong> too bright, because the two renderers read light levels differently. Now the export uses real-world light units (lux for the sun, nits for the sky) and splits faces into convex pieces, and I check every look change in Isaac as well as Karma.</p>
+  </div>
+</section>
+
+<section class="hurdle">
+  <figure><img src={`${media}rules.webp`} width="1100" height="618" alt="Render of a seed 7 crossroads: curved streets, crosswalks, curb ramps, houses and yards." loading="lazy" /><figcaption>A seed 7 crossroads.</figcaption></figure>
+  <div>
+    <h3>Built from how neighborhoods work</h3>
+    <p>I tried to base each system on how the real thing works. Street curves and curb ramps come from road-design standards and accessibility rules, and lot sizes, setbacks and tree cover from Lower Merion's zoning code and tree records. The house styles are the ones common around Bryn Mawr, and the cars and cameras take their dimensions and lens numbers from real spec sheets.</p>
+    <details>
+      <summary>Sources</summary>
+      <ul>
+        {sources.map(({ for: topic, text, url }) => <li>{topic && `${topic}: `}{url ? <a href={url}>{text}</a> : text}</li>)}
+      </ul>
+    </details>
+  </div>
+</section>
+
+<p>The full stories are in <a href="https://github.com/smleegraphics/procedural-neighborhood/blob/main/docs/HURDLES.md"><code>docs/HURDLES.md</code></a>.</p>
+
+<h2 id="next">What's next</h2>
+{next.map(({ title, items }) => (
+  <>
+    <h3>{title}</h3>
+    <ul>{items.map((item) => <li><strong>{item.title}.</strong> {item.text}</li>)}</ul>
+  </>
+))}
+
+<h2 id="run">Run it</h2>
+<h3>Generate</h3>
+<div class="command"><pre><code>{generate}</code></pre></div>
+<p>Or open <code>houdini/neighborhood.hiplc</code>, change settings on any NBHD node and press <strong>Write USD</strong>. You get the same files.</p>
+<h3>Check and talk to it</h3>
+<div class="command"><pre><code>{check}</code></pre></div>
+<p>Needs Isaac Sim on a GPU machine and an Anthropic API key (see the README).</p>
+<h3>What you get</h3>
+<pre>{output}</pre>
+<h3>Repo</h3>
+<p><a href="https://github.com/smleegraphics/procedural-neighborhood">github.com/smleegraphics/procedural-neighborhood</a></p>
+<pre>{repo}</pre>
+
+<h2 id="built">How I built it</h2>
+<p>I designed the system, set the look and made the calls, and Claude Code agents did much of the building. One session acted as coordinator: it kept the plan and a board of work streams, and handed each piece to an agent working in its own git worktree and branch, so several could work at once without stepping on each other. A Houdini MCP let the agents drive a live Houdini session: build nodes, cook them and look at the viewport. Isaac Sim doesn't run on my Mac, so I rented an NVIDIA L4 on Brev for the Isaac checks and tried each feature there before building it for real. The guard rails were tests: plain-Python plan checks, USD checks on every export, Houdini end-to-end tests, and a 300-plan sweep before any change to streets or lots merges. Changes came in as pull requests, and nothing merged without my okay.</p>
+
+<style>
+  figcaption q, figcaption strong {
+    @apply text-ink;
+    display: block;
+    font-weight: 500;
+  }
+  figcaption q { font-size: 17px; }
+  figcaption code {
+    padding: 0;
+    background: none;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .assets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 28px;
+    margin-top: 28px;
+  }
+  .assets figure { margin: 0; }
+  .assets img {
+    aspect-ratio: 3 / 2;
+    background: #f1f2f4;
+    object-fit: contain;
+  }
+  .assets h3 { margin-top: 14px; }
+  .assets p { margin-top: 6px; }
+  .assets .source {
+    @apply text-muted;
+    font-size: 15px;
+  }
+  .assets details { margin-top: 8px; }
+  .assets .cars, .assets .people { grid-column: 1 / -1; }
+  .assets .cars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .assets .people img { aspect-ratio: 1600 / 338; }
+
+  .hurdle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 40px;
+    align-items: center;
+    margin-top: 40px;
+  }
+  .hurdle:nth-of-type(even) figure { order: 1; }
+  .hurdle figure, .hurdle h3 { margin: 0; }
+  .hurdle p { margin-top: 10px; }
+  .hurdle details { margin-top: 12px; }
+
+  .command {
+    position: relative;
+    margin-top: 12px;
+  }
+  .command :global(button) {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 3px 12px;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 14px;
+  }
+
+  @media (max-width: 800px) {
+    .assets, .hurdle { grid-template-columns: 1fr; }
+    .hurdle:nth-of-type(even) figure { order: 0; }
+    .assets .cars {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.command').forEach((command) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy these commands');
+    button.addEventListener('click', async () => {
+      const copied = await navigator.clipboard.writeText(command.querySelector('code')!.textContent!).then(() => true, () => false);
+      button.textContent = copied ? 'Copied' : 'Press ⌘C';
+      setTimeout(() => (button.textContent = 'Copy'), 1500);
+    });
+    command.append(button);
+  });
+</script>

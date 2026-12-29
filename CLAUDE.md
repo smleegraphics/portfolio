@@ -4,7 +4,7 @@ This file provides guidance to Claude Code when working with this repository.
 
 ## Project Overview
 
-This is Sam Lee's personal portfolio website built with Astro and Tailwind CSS. It uses Markdown-based content collections for projects, sketches, and blog posts.
+This is Sam Lee's personal portfolio website built with Astro and Tailwind CSS. It uses Markdown-based content collections for projects, project updates and blog posts.
 
 ## Commands
 
@@ -27,11 +27,10 @@ npx astro check      # Run Astro type checker
 - **`tailwind.config.mjs`** - Tailwind CSS configuration with custom colors/fonts
 - **`src/data/home.ts`** - Everything the home page shows, in order: featured work, smaller projects, drawings, jobs. Pictures go in `src/assets/home/` and `src/assets/drawings/`, silent clips in `public/videos/home/`
 - **`src/data/site.ts`** - Name, tagline and links shared across pages
-- **`src/content/config.ts`** - Content collection schemas for projects, sketches, blog
+- **`src/content/config.ts`** - Content collection schemas for projects, project updates, blog
 
 ### Content Collections
 - **`src/content/projects/`** - 3D modeling and code project markdown files
-- **`src/content/sketches/`** - Sketchbook entry markdown files
 - **`src/content/blog/`** - Blog post markdown files
 - **`src/content/project-updates/<project-slug>/`** - Dated updates to a project, one markdown file each (`project`, `title`, `date`, optional `summary`). They list newest first under the project's write-up; the file name is the update's link anchor (`/projects/<slug>#<file-name>`)
 
@@ -41,34 +40,48 @@ npx astro check      # Run Astro type checker
 - **`src/components/Intro.astro`** - Home page header: photo, tagline, links, jobs
 - **`src/components/WorkImage.astro`** - Home page picture with an optional clip that plays on screen or on hover
 - **`src/components/CompanyBadge.astro`** - Company logo on a home page picture, with a lock if the page needs a password
-- **`src/components/ProjectCard.astro`** - Grid item for galleries
-- **`src/components/ImageGrid.astro`** - Reusable responsive grid
+- **`src/components/ProjectPage.astro`** - Project and job pages: title, date and tools, optional large picture or clip, write-up (its styles are here), next project
+- **`src/components/NextProject.astro`** - Link to the next project, in home page order
+- **`src/components/Lightbox.astro`** - Opens a clicked picture large, with arrow keys; used by project pages and the drawings
 - **`src/components/DrawingGallery.astro`** - Home page row of drawings that scrolls sideways; click one to enlarge it
+
+- **`src/components/neighborhood/`** (+ `src/scripts/neighborhood/`) - Interactive pipeline and map on the Neighborhood Generator page; their text and lists are in `src/data/neighborhood.ts`, and the map's plans in `public/media/neighborhood-generator/maps/` load when scrolled near
 
 ### Layouts
 - **`src/layouts/BaseLayout.astro`** - HTML shell with meta tags, header, footer
-- **`src/layouts/ProjectLayout.astro`** - Individual project/sketch pages with gallery
+- **`src/layouts/ProjectLayout.astro`** - `ProjectPage` in the site shell, with the picture viewer
 
 ### Pages
 - **`src/pages/index.astro`** - Home page, built from `src/data/home.ts`
-- **`src/pages/projects.astro`** - Every project, newest first, plus a Sketchbook card
-- **`src/pages/projects/[...slug].astro`** - Individual project pages
+- **`src/pages/projects/[...slug].astro`** - Individual project pages (`/projects` itself redirects to the home page)
 - **`src/pages/work-experience.astro`** (+ `work-experience/`) - Work history
 - **`src/pages/about.astro`** - About page with contact form
 - **`src/pages/blog/`** - Blog index and dynamic post pages (not linked from the nav)
 
 ## Content Schema
 
-Projects and sketches use this frontmatter schema:
+Projects use this frontmatter schema:
 ```yaml
 title: string (required)
-description: string (required)
-date: date (required)
-thumbnail: string (required) - path to thumbnail image
-tags: string[] (optional) - labels shown on the project page; say what the project is made with or is about
-cardTags: string[] (optional) - the labels the card shows (at most 3), picked from tags.
-  Required when there are more than 3 tags: the build fails rather than cut the list.
+description: string (required) - shown under the title, unless the write-up already contains it
+headline: string (optional) - shown under the title instead of the description
+date: date (required) - shown as month and year
+thumbnail: string (required) - picture for link previews
+madeWith: string[] (required)
+links: { label, href }[] (optional) - buttons at the top; the first one stands out
+# what fills the top of the page, one of:
+heroImage: path to a picture in src/assets/heroes/
+heroVideo: path to an mp4 in public/, with a .jpg of the same name beside it
+heroVimeo: string - Vimeo video id
 ```
+
+The write-up is the Markdown below the frontmatter. One with interactive parts is a component instead:
+`src/write-ups/<project-slug>.astro`, with only the frontmatter left in the Markdown file.
+
+In a write-up, put pictures and clips in `<figure>`, side by side in `<div class="grid-2">` or `grid-3`
+(add `whole` when pictures must not be cropped, `widescreen` for 16:9). Clips with `data-play="view"` play while on screen.
+Give each picture and clip its `width` and `height`, so the page keeps its place while they load.
+Web-sized copies live in `public/media/<slug>/`.
 
 ## Tech Stack
 

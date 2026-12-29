@@ -4,17 +4,19 @@ interface Props {
 }
 ---
 
-<ul aria-label="Made with">
+<ul class="tools" aria-label="Made with">
   {Astro.props.names.map((name) => <li>{name}</li>)}
 </ul>
 
 <style>
-  ul {
+  .tools {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    padding: 0;
+    list-style: none;
   }
-  li {
+  .tools li {
     @apply text-muted;
     padding: 3px 9px;
     border-radius: 5px;
