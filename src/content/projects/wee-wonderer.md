@@ -4,7 +4,7 @@ description: A cozy browser toy where a tiny figurine walks, runs, jumps and cli
 date: 2026-10-16
 thumbnail: /images/projects/wee-wonderer/wee-wonderer-thumbnail.jpg
 madeWith: [Gaussian splats, WebGPU, TypeScript, three.js]
-heroVimeo: '1237158623'
+heroVideo: /media/wee-wonderer/trailer.mp4
 links:
   - { label: Play it, href: 'https://wee.samanthamlee.com' }
   - { label: View the code, href: 'https://github.com/smleegraphics/wee-wonderer' }
@@ -92,6 +92,7 @@ I don’t want to play through the game every time the agent tries a fix, so I g
 ## Credits
 
 <ul>
-  <li><strong>Kitchen, Living Room and Counter scans</strong>: the Mip-NeRF 360 dataset (Jonathan T. Barron, Ben Mildenhall, Dor Verbin, Pratul P. Srinivasan, Peter Hedman, <a href="https://jonbarron.info/mipnerf360/">CVPR 2022</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Trained into splats by alexmkwizu; cleaned, levelled and converted for this project.</li>
+  <li><strong>Record Player Table and Living Room scans</strong>: my own living room, scanned with SpAItial.</li>
+  <li><strong>Kitchen and Counter scans</strong>: the Mip-NeRF 360 dataset (Jonathan T. Barron, Ben Mildenhall, Dor Verbin, Pratul P. Srinivasan, Peter Hedman, <a href="https://jonbarron.info/mipnerf360/">CVPR 2022</a>), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Trained into splats by alexmkwizu; cleaned, levelled and converted for this project.</li>
   <li><strong>The figurine</strong>: <a href="https://sketchfab.com/3d-models/free-pack-chibi-base-mesh-rigged-fed4fb329f224f1594f631eae8d2626b">Free Pack – Chibi Base Mesh (Rigged)</a> by PolyOne Studio, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, with animations from Mixamo.</li>
 </ul>
