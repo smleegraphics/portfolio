@@ -153,7 +153,7 @@ export const featured: FeaturedCard[] = [
     title: 'Wee Wonderer',
     href: '/projects/wee-wonderer',
     image: weeWonderer,
-    alt: 'Small green figurine beside a toy digger on a scanned table',
+    alt: 'Small green figurine climbing a speaker beside a record player in a scanned living room',
     clip: { src: '/videos/home/wee-wonderer.mp4', play: 'hover' },
     summary:
       'A cozy browser toy where a tiny figurine walks, runs, jumps and climbs around a Gaussian-splat scan of a real room, with collision built automatically from the scan.',
