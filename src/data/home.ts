@@ -132,7 +132,7 @@ export const featured: FeaturedCard[] = [
     title: 'Neighborhood Generator',
     href: '/projects/neighborhood-generator',
     image: neighborhood,
-    alt: 'Aerial render of a generated neighborhood',
+    alt: 'Main road of a generated neighborhood at golden hour, curving away between stone, brick and clapboard houses, with lawns, hydrangeas and parked cars',
     summary:
       'A generator that turns a seed and a few settings into a whole suburban neighborhood, written as layered USD that opens in NVIDIA Isaac Sim, ready to produce labelled camera data.',
     madeWith: ['Houdini', 'USD', 'Isaac Sim'],

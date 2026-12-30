@@ -5,7 +5,7 @@ description: A generator that turns a seed and a few settings into a whole subur
 date: 2026-12-08
 thumbnail: /media/neighborhood-generator/social.jpg
 madeWith: [Houdini 20.5, Python, USD, Isaac Sim 6.0]
-heroVideo: /media/neighborhood-generator/recording.mp4
+heroImage: ../../assets/heroes/neighborhood-generator.jpg
 links:
   - { label: Explore the map, href: '#map' }
   - { label: View the code, href: 'https://github.com/smleegraphics/procedural-neighborhood' }
